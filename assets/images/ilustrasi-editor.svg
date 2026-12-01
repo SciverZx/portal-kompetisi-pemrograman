@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="editor-title editor-desc">
+  <title id="editor-title">Tampilan soal dan verdict — editor kode abstrak</title>
+  <desc id="editor-desc">Ilustrasi buatan sendiri. Jendela editor kode abstrak: nomor baris, baris kode berupa garis tebal berwarna berbeda (bukan teks nyata), kursor, dan status bar berisi Accepted berwarna hijau. Palet biru-teal sangat gelap dengan aksen teal dan warna balon; bukan foto.</desc>
+
+  <!-- Latar biru-teal sangat gelap; tanpa gradien. -->
+  <rect x="0" y="0" width="1200" height="900" fill="#0E1516"/>
+
+  <!-- Jendela editor. -->
+  <rect x="60" y="60" width="1080" height="780" rx="24" fill="#07383D" stroke="#3D5453" stroke-width="2"/>
+  <!-- Bilah atas. -->
+  <rect x="60" y="60" width="1080" height="64" rx="24" fill="#0B4F55"/>
+  <rect x="60" y="100" width="1080" height="24" fill="#0B4F55"/>
+  <circle cx="100" cy="92" r="8" fill="#C8444D"/>
+  <circle cx="128" cy="92" r="8" fill="#A66A00"/>
+  <circle cx="156" cy="92" r="8" fill="#1F7A4D"/>
+
+  <!-- Gutter nomor baris. -->
+  <rect x="60" y="124" width="96" height="656" fill="#0E1516"/>
+
+  <!-- Nomor baris (mono, abu). -->
+  <g font-family="monospace" font-size="24" fill="#8AA3A1" text-anchor="end">
+    <text x="140" y="180">1</text><text x="140" y="228">2</text><text x="140" y="276">3</text>
+    <text x="140" y="324">4</text><text x="140" y="372">5</text><text x="140" y="420">6</text>
+    <text x="140" y="468">7</text><text x="140" y="516">8</text><text x="140" y="564">9</text>
+    <text x="140" y="612">10</text><text x="140" y="660">11</text><text x="140" y="708">12</text>
+  </g>
+
+  <!-- Baris kode berupa garis tebal berwarna berbeda (bukan teks nyata). -->
+  <g stroke-linecap="round">
+    <!-- baris 1 -->
+    <rect x="180" y="160" width="120" height="20" rx="6" fill="#1E5FB4"/><rect x="312" y="160" width="200" height="20" rx="6" fill="#8AA3A1"/>
+    <!-- baris 2 -->
+    <rect x="180" y="208" width="80" height="20" rx="6" fill="#C8444D"/><rect x="272" y="208" width="160" height="20" rx="6" fill="#D8EDEB"/><rect x="444" y="208" width="90" height="20" rx="6" fill="#1F7A4D"/>
+    <!-- baris 3 (indent) -->
+    <rect x="220" y="256" width="140" height="20" rx="6" fill="#A66A00"/><rect x="372" y="256" width="120" height="20" rx="6" fill="#70C9CC"/>
+    <!-- baris 4 -->
+    <rect x="220" y="304" width="100" height="20" rx="6" fill="#1E5FB4"/><rect x="332" y="304" width="200" height="20" rx="6" fill="#D8EDEB"/>
+    <!-- baris 5 -->
+    <rect x="220" y="352" width="160" height="20" rx="6" fill="#C2570E"/><rect x="392" y="352" width="80" height="20" rx="6" fill="#8AA3A1"/>
+    <!-- baris 6 -->
+    <rect x="180" y="400" width="60" height="20" rx="6" fill="#C8444D"/><rect x="252" y="400" width="180" height="20" rx="6" fill="#1F7A4D"/>
+    <!-- baris 7 -->
+    <rect x="220" y="448" width="120" height="20" rx="6" fill="#1E5FB4"/><rect x="352" y="448" width="120" height="20" rx="6" fill="#A66A00"/>
+    <!-- baris 8 -->
+    <rect x="220" y="496" width="200" height="20" rx="6" fill="#70C9CC"/>
+    <!-- baris 9 -->
+    <rect x="180" y="544" width="60" height="20" rx="6" fill="#C8444D"/><rect x="252" y="544" width="140" height="20" rx="6" fill="#D8EDEB"/>
+    <!-- baris 10 -->
+    <rect x="180" y="592" width="100" height="20" rx="6" fill="#1E5FB4"/><rect x="292" y="592" width="100" height="20" rx="6" fill="#C2570E"/>
+    <!-- baris 11 -->
+    <rect x="180" y="640" width="160" height="20" rx="6" fill="#1F7A4D"/><rect x="352" y="640" width="80" height="20" rx="6" fill="#8AA3A1"/>
+    <!-- baris 12 -->
+    <rect x="180" y="688" width="120" height="20" rx="6" fill="#A66A00"/>
+  </g>
+
+  <!-- Kursor. -->
+  <rect x="500" y="348" width="4" height="28" fill="#70C9CC"/>
+
+  <!-- Status bar berisi Accepted berwarna hijau. -->
+  <rect x="60" y="780" width="1080" height="60" rx="24" fill="#0B4F55"/>
+  <rect x="60" y="780" width="1080" height="30" fill="#0B4F55"/>
+  <rect x="84" y="792" width="150" height="36" rx="10" fill="#1F7A4D"/>
+  <text x="108" y="818" font-family="sans-serif" font-size="24" fill="#FFFFFF">Accepted</text>
+  <text x="256" y="818" font-family="monospace" font-size="22" fill="#C9E7E5">0 ms</text>
+</svg>

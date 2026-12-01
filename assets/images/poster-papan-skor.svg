@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="poster-title poster-desc">
+  <title id="poster-title">Papan skor ZCode Championship babak final</title>
+  <desc id="poster-desc">Ilustrasi buatan sendiri. Baris tim dengan balon berwarna per soal, angka monospace jumlah selesai dan waktu, serta bar header. Palet biru-teal sangat gelap dengan aksen teal dan warna balon; bukan foto.</desc>
+
+  <!-- Latar biru-teal sangat gelap; tanpa gradien dekoratif. -->
+  <rect x="0" y="0" width="1600" height="900" fill="#07383D"/>
+
+  <!-- Panel papan skor. -->
+  <rect x="80" y="90" width="1440" height="720" rx="28" fill="#0E1516" stroke="#3D5453" stroke-width="2"/>
+
+  <!-- Bar header. -->
+  <rect x="80" y="90" width="1440" height="96" rx="28" fill="#0B4F55"/>
+  <rect x="80" y="150" width="1440" height="36" fill="#0B4F55"/>
+
+  <!-- Header kolom (teks minimal, monospace). -->
+  <text x="116" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">#</text>
+  <text x="210" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">Tim</text>
+  <text x="560" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">A</text>
+  <text x="640" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">B</text>
+  <text x="720" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">C</text>
+  <text x="800" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">D</text>
+  <text x="880" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">E</text>
+  <text x="1030" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">OK</text>
+  <text x="1240" y="150" font-family="monospace" font-size="34" fill="#C9E7E5">Waktu</text>
+
+  <!-- Baris peringkat 1 (latar primary-container gelap). -->
+  <rect x="80" y="186" width="1440" height="108" fill="#244143"/>
+  <text x="116" y="254" font-family="monospace" font-size="40" fill="#C9E7E5">1</text>
+  <text x="210" y="254" font-family="sans-serif" font-size="40" fill="#E6F1F0">Null Pointers</text>
+  <!-- Balon per soal A-E. -->
+  <circle cx="582" cy="238" r="22" fill="#C8444D"/><path d="M582 260v8M582 268l-5 5h10l-5-5z" fill="#C8444D"/>
+  <circle cx="662" cy="238" r="22" fill="#A66A00"/><path d="M662 260v8M662 268l-5 5h10l-5-5z" fill="#A66A00"/>
+  <circle cx="742" cy="238" r="22" fill="#1F7A4D"/><path d="M742 260v8M742 268l-5 5h10l-5-5z" fill="#1F7A4D"/>
+  <circle cx="822" cy="238" r="22" fill="#1E5FB4"/><path d="M822 260v8M822 268l-5 5h10l-5-5z" fill="#1E5FB4"/>
+  <circle cx="902" cy="238" r="22" fill="#C2570E"/><path d="M902 260v8M902 268l-5 5h10l-5-5z" fill="#C2570E"/>
+  <text x="1050" y="254" font-family="monospace" font-size="40" fill="#C9E7E5">5</text>
+  <text x="1240" y="254" font-family="monospace" font-size="40" fill="#C9E7E5">1:23:04</text>
+
+  <!-- Baris lain; sebagian balon selesai, sebagian garis kecil belum. -->
+  <rect x="80" y="294" width="1440" height="108" fill="#0E1516"/>
+  <text x="116" y="362" font-family="monospace" font-size="40" fill="#C9E7E5">2</text>
+  <text x="210" y="362" font-family="sans-serif" font-size="40" fill="#E6F1F0">Segfault Squad</text>
+  <circle cx="582" cy="346" r="22" fill="#C8444D"/><path d="M582 368v8M582 376l-5 5h10l-5-5z" fill="#C8444D"/>
+  <circle cx="662" cy="346" r="22" fill="#A66A00"/><path d="M662 368v8M662 376l-5 5h10l-5-5z" fill="#A66A00"/>
+  <circle cx="742" cy="346" r="22" fill="#1F7A4D"/><path d="M742 368v8M742 376l-5 5h10l-5-5z" fill="#1F7A4D"/>
+  <circle cx="822" cy="346" r="22" fill="#1E5FB4"/><path d="M822 368v8M822 376l-5 5h10l-5-5z" fill="#1E5FB4"/>
+  <path d="M894 346h16" stroke="#8AA3A1" stroke-width="4" stroke-linecap="round"/>
+  <text x="1050" y="362" font-family="monospace" font-size="40" fill="#C9E7E5">4</text>
+  <text x="1240" y="362" font-family="monospace" font-size="40" fill="#C9E7E5">1:41:37</text>
+
+  <rect x="80" y="402" width="1440" height="108" fill="#0E2A2E"/>
+  <text x="116" y="470" font-family="monospace" font-size="40" fill="#C9E7E5">3</text>
+  <text x="210" y="470" font-family="sans-serif" font-size="40" fill="#E6F1F0">Binary Bandits</text>
+  <circle cx="582" cy="454" r="22" fill="#C8444D"/><path d="M582 476v8M582 484l-5 5h10l-5-5z" fill="#C8444D"/>
+  <circle cx="662" cy="454" r="22" fill="#A66A00"/><path d="M662 476v8M662 484l-5 5h10l-5-5z" fill="#A66A00"/>
+  <circle cx="742" cy="454" r="22" fill="#1F7A4D"/><path d="M742 476v8M742 484l-5 5h10l-5-5z" fill="#1F7A4D"/>
+  <path d="M814 454h16" stroke="#8AA3A1" stroke-width="4" stroke-linecap="round"/>
+  <path d="M894 454h16" stroke="#8AA3A1" stroke-width="4" stroke-linecap="round"/>
+  <text x="1050" y="470" font-family="monospace" font-size="40" fill="#C9E7E5">3</text>
+  <text x="1240" y="470" font-family="monospace" font-size="40" fill="#C9E7E5">1:57:12</text>
+
+  <!-- Pemisah baris tipis. -->
+  <path d="M80 508H1520" stroke="#3D5453" stroke-width="2"/>
+</svg>

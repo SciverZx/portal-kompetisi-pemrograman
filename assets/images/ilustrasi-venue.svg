@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="venue-title venue-desc">
+  <title id="venue-title">Denah Auditorium dan Laboratorium Komputer</title>
+  <desc id="venue-desc">Ilustrasi buatan sendiri, gaya blueprint, garis tipis, dari atas. Kotak ruang, barisan kursi berupa titik, label ruang, garis rute di antara Auditorium dan Laboratorium Komputer. Palet biru-teal sangat gelap dengan aksen teal; bukan foto.</desc>
+
+  <!-- Latar biru-teal sangat gelap; tanpa gradien. -->
+  <rect x="0" y="0" width="1200" height="900" fill="#07383D"/>
+
+  <!-- Pita denah. -->
+  <rect x="40" y="40" width="1120" height="820" rx="16" fill="none" stroke="#3D5453" stroke-width="2"/>
+
+  <!-- Auditorium (kiri). -->
+  <rect x="90" y="120" width="420" height="420" rx="8" fill="#0B4F55" stroke="#70C9CC" stroke-width="2"/>
+  <text x="110" y="100" font-family="sans-serif" font-size="30" fill="#D8EDEB">Auditorium</text>
+  <!-- Panggung. -->
+  <rect x="150" y="150" width="300" height="56" rx="6" fill="none" stroke="#70C9CC" stroke-width="2"/>
+  <text x="300" y="188" font-family="sans-serif" font-size="22" fill="#C9E7E5" text-anchor="middle">Panggung</text>
+  <!-- Barisan kursi berupa titik. -->
+  <g fill="#8AA3A1">
+    <!-- 5 baris kursi -->
+    <circle cx="150" cy="260" r="5"/><circle cx="190" cy="260" r="5"/><circle cx="230" cy="260" r="5"/><circle cx="270" cy="260" r="5"/><circle cx="310" cy="260" r="5"/><circle cx="350" cy="260" r="5"/><circle cx="390" cy="260" r="5"/><circle cx="430" cy="260" r="5"/>
+    <circle cx="150" cy="300" r="5"/><circle cx="190" cy="300" r="5"/><circle cx="230" cy="300" r="5"/><circle cx="270" cy="300" r="5"/><circle cx="310" cy="300" r="5"/><circle cx="350" cy="300" r="5"/><circle cx="390" cy="300" r="5"/><circle cx="430" cy="300" r="5"/>
+    <circle cx="150" cy="340" r="5"/><circle cx="190" cy="340" r="5"/><circle cx="230" cy="340" r="5"/><circle cx="270" cy="340" r="5"/><circle cx="310" cy="340" r="5"/><circle cx="350" cy="340" r="5"/><circle cx="390" cy="340" r="5"/><circle cx="430" cy="340" r="5"/>
+    <circle cx="150" cy="380" r="5"/><circle cx="190" cy="380" r="5"/><circle cx="230" cy="380" r="5"/><circle cx="270" cy="380" r="5"/><circle cx="310" cy="380" r="5"/><circle cx="350" cy="380" r="5"/><circle cx="390" cy="380" r="5"/><circle cx="430" cy="380" r="5"/>
+    <circle cx="150" cy="420" r="5"/><circle cx="190" cy="420" r="5"/><circle cx="230" cy="420" r="5"/><circle cx="270" cy="420" r="5"/><circle cx="310" cy="420" r="5"/><circle cx="350" cy="420" r="5"/><circle cx="390" cy="420" r="5"/><circle cx="430" cy="420" r="5"/>
+  </g>
+
+  <!-- Laboratorium Komputer (kanan). -->
+  <rect x="690" y="120" width="420" height="420" rx="8" fill="#0B4F55" stroke="#70C9CC" stroke-width="2"/>
+  <text x="710" y="100" font-family="sans-serif" font-size="30" fill="#D8EDEB">Laboratorium Komputer</text>
+  <!-- Barisan meja + komputer titik. -->
+  <g stroke="#70C9CC" stroke-width="2" fill="none">
+    <rect x="720" y="180" width="150" height="70" rx="6"/><rect x="930" y="180" width="150" height="70" rx="6"/>
+    <rect x="720" y="300" width="150" height="70" rx="6"/><rect x="930" y="300" width="150" height="70" rx="6"/>
+    <rect x="720" y="420" width="150" height="70" rx="6"/><rect x="930" y="420" width="150" height="70" rx="6"/>
+  </g>
+  <g fill="#8AA3A1">
+    <circle cx="795" cy="240" r="6"/><circle cx="1005" cy="240" r="6"/><circle cx="795" cy="360" r="6"/><circle cx="1005" cy="360" r="6"/><circle cx="795" cy="480" r="6"/><circle cx="1005" cy="480" r="6"/>
+    <circle cx="900" cy="240" r="4"/><circle cx="900" cy="360" r="4"/><circle cx="900" cy="480" r="4"/>
+  </g>
+
+  <!-- Koridor + garis rute di antara ruang. -->
+  <path d="M510 330H690" stroke="#70C9CC" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 10"/>
+  <circle cx="510" cy="330" r="8" fill="#C2570E"/><circle cx="690" cy="330" r="8" fill="#C2570E"/>
+
+  <!-- Label ruang bawah + jarak. -->
+  <text x="90" y="600" font-family="sans-serif" font-size="24" fill="#C9E7E5">Ruang rapat / panggung</text>
+  <text x="690" y="600" font-family="sans-serif" font-size="24" fill="#C9E7E5">Barisan komputer peserta</text>
+  <text x="520" y="322" font-family="monospace" font-size="20" fill="#C9E7E5">rute</text>
+
+  <!-- Skala. -->
+  <g stroke="#8AA3A1" stroke-width="2"><path d="M90 800h120M90 792v16M210 792v16"/></g>
+  <text x="90" y="780" font-family="monospace" font-size="20" fill="#8AA3A1">skala</text>
+</svg>

@@ -1,5 +1,6 @@
 /* CSS native Material You / M3 untuk ZCode Championship.
-   Tahap 3: token, komponen dasar, tipografi; belum layout Flexbox/Grid responsif. */
+   Revisi A (fondasi): container lebar, tanpa kotak section, pita latar bergantian,
+   tipografi nyaman, top app bar sticky, footer grid 3 kolom. */
 
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
 
@@ -13,6 +14,8 @@
 html {
   color-scheme: light dark;
   scroll-behavior: smooth;
+  /* Tahap 4: cegah scroll horizontal di lebar kecil (320px). */
+  overflow-x: clip;
 }
 
 body,
@@ -43,10 +46,18 @@ body {
   background-color: var(--surface);
   color: var(--on-surface);
   font-family: var(--font-body);
-  font-size: var(--text-body-medium);
-  line-height: 1.55;
+  /* Teks isi 1rem, line-height 1.6, panjang baris dibatasi container/max-line. */
+  font-size: 1rem;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  /* Kata normal tidak patah; overflow-wrap:break-word hanya p/li/dd. */
+  overflow-wrap: normal;
+  hyphens: auto;
+  /* Body flex column; footer menempel di bawah. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 img,
@@ -68,6 +79,41 @@ video {
   background-color: var(--surface-container-high);
 }
 
+/* Tahap 4: anak flex/grid boleh menyusut; tidak ada overflow horizontal. */
+:where(
+  header,
+  footer,
+  main,
+  nav,
+  section,
+  article,
+  aside,
+  figure,
+  li,
+  dl,
+  dt,
+  dd,
+  form,
+  fieldset,
+  .card,
+  .chip,
+  .button-row
+) {
+  min-width: 0;
+}
+
+/* Media responsif di dalam pembungkus; tidak meluber di 320px. */
+figure,
+picture,
+video {
+  min-width: 0;
+  max-width: 100%;
+}
+
+video {
+  height: auto;
+}
+
 /* :root token M3; palet bernama dark teal + balon hemat. */
 :root {
   /* Nama warna dasar. */
@@ -82,6 +128,9 @@ video {
   --balon-merah: #C8444D;
   --balon-kuning: #A66A00;
   --balon-hijau: #1F7A4D;
+  /* Balon soal tambahan (sel soal papan skor); token tertiary. */
+  --balon-biru: #1E5FB4;
+  --balon-oranye: #C2570E;
   --galat: #B3261E;
 
   /* Token warna M3 wajib + pelengkap. */
@@ -172,10 +221,11 @@ video {
   --leading-display: 1.12;
   --leading-headline: 1.2;
   --leading-title: 1.3;
-  --leading-body: 1.55;
+  --leading-body: 1.6;
   --leading-label: 1.25;
 
-  --max-line: 72ch;
+  /* Panjang baris isi maksimal 65ch. */
+  --max-line: 65ch;
 }
 
 /* Tema gelap; bukan hitam pekat + hijau neon. */
@@ -204,6 +254,8 @@ video {
     --balon-merah: #FF9AA2;
     --balon-kuning: #FFD166;
     --balon-hijau: #86D8A8;
+    --balon-biru: #7AB0FF;
+    --balon-oranye: #FFB07A;
     --galat: #F2B8B5;
 
     --surface: var(--kanvas);
@@ -263,11 +315,23 @@ h6 {
   line-height: var(--leading-headline);
   letter-spacing: 0;
   margin-block: 0 var(--space-3);
+  /* Heading tidak patah di tengah; manual. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 
 h1 { line-height: var(--leading-display); }
 h2 { margin-block-start: var(--space-6); }
 h3 { line-height: var(--leading-title); margin-block-start: var(--space-5); }
+
+/* Heading section memakai skala M3 headline-large; jarak antar elemen lega. */
+main h2 {
+  font-size: var(--text-headline-large);
+  margin-block: 0 var(--space-5);
+}
+main h3 { margin-block: var(--space-5) var(--space-3); }
+main p { margin-block-end: var(--space-4); }
 
 p,
 li,
@@ -281,6 +345,13 @@ figcaption {
 
 p {
   margin-block: 0 var(--space-3);
+}
+
+/* overflow-wrap:break-word hanya paragraf isi. */
+p,
+li,
+dd {
+  overflow-wrap: break-word;
 }
 
 /* Panjang baris isi di bawah 80 karakter. */
@@ -334,11 +405,21 @@ summary:focus-visible {
 a[aria-current="page"] {
   font-weight: 600;
   color: var(--primary);
+}
+
+/* Indikator halaman aktif: garis bawah + pill, bukan warna saja (aria-current). */
+nav a[aria-current="page"],
+nav a[aria-current="location"],
+nav a[aria-current="true"] {
+  text-decoration-line: underline;
   text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 
 a[href^="mailto:"] {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 a[href^="#"],
@@ -347,17 +428,12 @@ a[href$=".zip"] {
   text-underline-offset: 0.2em;
 }
 
-/* Navigasi/header; tanpa flex, siap diperluas tahap 4. */
+/* Navigasi/header; top app bar sticky ~64px; isi tetap di container. */
 header,
 footer {
   background-color: var(--surface-container);
   color: var(--on-surface);
   border-block: 1px solid var(--outline-variant);
-  padding: var(--space-4);
-}
-
-header {
-  padding-block-end: var(--space-3);
 }
 
 header a,
@@ -365,36 +441,64 @@ footer a {
   display: inline-block;
 }
 
+/* Header sticky di atas. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--outline-variant);
+  border-block-start: 0;
+  background-color: var(--surface-container);
+}
+
+/* Header bar Flexbox: logo kiri, menu kanan. */
+header > .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--on-surface);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: var(--text-title-large);
   text-decoration: none;
   min-height: 48px;
+  min-width: 0;
 }
 
 .logo svg {
   display: inline-block;
-  vertical-align: middle;
-  width: 24px;
-  height: 24px;
-  margin-inline-end: var(--space-2);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
 }
 
 nav ul {
   list-style: none;
   padding: 0;
-  margin: var(--space-3) 0 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
 nav li {
-  display: inline-block;
-  margin: var(--space-1) var(--space-2) var(--space-1) 0;
+  margin: 0;
 }
 
 nav a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   color: var(--on-surface-variant);
   text-decoration: none;
   min-height: 48px;
@@ -408,74 +512,450 @@ nav a:focus-visible {
   color: var(--on-secondary-container);
 }
 
+/* Tombol tonal Daftar di navbar; tetap tonal walau di dalam nav. */
+nav a.btn-tonal,
+nav a.btn-tonal:hover,
+nav a.btn-tonal:focus-visible {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+/* Login tautan teks. */
+nav a.nav-login {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Menu toggle tanpa JS (checkbox hack); hanya tampil di bawah 720px. */
+header nav {
+  width: auto;
+}
+
+/* Checkbox visually-hidden, tetap fokus-keyboard; tidak tampil. */
+input[type="checkbox"].nav-checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nav-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+  color: var(--on-surface);
+  order: 3;
+}
+
+.nav-toggle-label svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Fokus keyboard pada checkbox terlihat di label. */
+.nav-checkbox:focus-visible + .nav-toggle-label {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Mobile-first: menu disembunyikan; checkbox membuka. */
+header nav > ul {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  order: 4;
+  display: none;
+  margin-block-start: var(--space-2);
+  padding: var(--space-2);
+  background-color: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-input);
+}
+
+.nav-checkbox:checked ~ ul {
+  display: flex;
+}
+
+header nav .nav-aksi {
+  margin-block-start: var(--space-1);
+}
+
+/* Footer: CSS Grid 3 kolom; satu baris hak cipta; menumpuk di bawah 720px. */
 footer {
-  margin-block-start: var(--space-7);
+  margin-block-start: 0;
   line-height: 1.6;
+  padding-block: var(--space-7);
+}
+
+footer > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+footer h2,
+footer .footer-heading {
+  font-size: var(--text-title-medium);
+  margin-block: 0 var(--space-3);
 }
 
 footer p {
   margin-block-end: var(--space-3);
 }
 
+.footer-identity p,
+.footer-kontak p {
+  margin-block-end: var(--space-2);
+}
+
 footer nav ul {
   list-style: none;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
-/* main/section spacing; tidak ada grid/flex tahap ini. */
+.footer-copyright {
+  grid-column: 1 / -1;
+  margin-block-end: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-small);
+}
+
+/* Layout: main full width; container dibatasi; body flex sticky footer. */
 main {
-  display: block;
-  max-inline-size: 76ch;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-7);
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
+/* Container; tidak ada margin samping persentase besar. */
+.container,
+main > section > .container,
+main > aside > .container,
+header > .container,
+footer > .container {
+  width: min(100% - 2 * clamp(16px, 4vw, 48px), 1200px);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* Section tanpa kotak bordered; pita latar penuh lebar; isi di container. */
 main > section,
 main > aside {
   display: block;
-  margin-block: var(--space-6);
-  padding: var(--space-5);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-panel);
+  width: 100%;
+  margin-block: 0;
+  padding-block: clamp(40px, 6vw, 88px);
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
   background-color: var(--surface);
 }
 
-/* Hero rata kiri + asimetris; bukan hero tengah + angka besar. */
+main > section > .container,
+main > aside > .container {
+  padding-inline: 0;
+}
+
+/* Pita latar bergantian surface / surface-container-low. */
+main > section:nth-of-type(even) {
+  background-color: var(--surface-container-low);
+}
+
+/* Aside pengumuman: tanpa border kiri; pita latar. */
+main > aside {
+  background-color: var(--surface-container-low);
+}
+
+/* Hero REVISI B; rata kiri; tanpa kotak pembungkus; grid 7fr/5fr di min-900px. */
 #hero {
-  background-color: var(--surface-container);
-  border-inline-start: 6px solid var(--primary);
-  border-radius: var(--radius-panel);
-  padding-inline-start: var(--space-5);
+  border-inline-start: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+#hero > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+#hero > .container > * {
+  min-width: 0;
+}
+
+.hero-teks,
+.hero-papan-skor {
+  min-width: 0;
+}
+
+/* Kolom teks hero jadi container; judul responsif via cqi. */
+.hero-teks {
+  container-type: inline-size;
 }
 
 #hero h1 {
-  max-inline-size: 14ch;
-  font-size: clamp(1.75rem, 4vw, var(--text-headline-large));
-  margin-block-end: var(--space-3);
+  max-inline-size: none;
+  /* fallback viewport, lalu container query inline-size. */
+  font-size: clamp(2rem, 8vw, 5.5rem);
+  font-size: clamp(2.25rem, 12cqi, 5.5rem);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-block-end: var(--space-4);
+  /* Kata tidak patah di tengah; manual. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+/* "ZCode" + "Championship" masing-masing satu baris. */
+#hero h1 .hero-word {
+  display: block;
 }
 
 #hero p {
-  max-inline-size: 60ch;
+  max-inline-size: 65ch;
+  margin-block-end: var(--space-5);
 }
 
-#hero ul {
-  list-style: none;
+/* Fakta kunci <dl>; label kecil di atas nilai; garis tipis; tanpa kotak per item/input. */
+.hero-fakta {
+  margin-block: var(--space-5) 0;
   padding: 0;
-  margin: var(--space-4) 0 var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-block-start: 1px solid var(--outline-variant);
 }
 
-#hero li {
-  margin-block-end: var(--space-3);
-  padding: var(--space-3);
+.fakta-item {
+  min-width: 0;
+  padding-block: var(--space-3);
+  padding-inline: 0;
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.hero-fakta dt {
+  font-size: var(--text-label-medium);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  margin-block-end: var(--space-1);
+}
+
+.hero-fakta dd {
+  margin: 0;
+  max-inline-size: none;
+  color: var(--on-surface);
+}
+
+.hero-fakta dd address {
+  margin: 0;
+}
+
+/* Aksi hero: filled + tautan teks. */
+#hero .button-row {
+  margin-block-start: var(--space-5);
+}
+
+.hero-sekunder {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Teks tersembunyi visual; tetap terbaca screen reader. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Papan skor hero; satu-satunya panel radius besar di hero. */
+.hero-papan-skor {
+  min-width: 0;
+}
+
+/* Wrapper tabel: tanpa scroll horizontal; overflow hidden + radius. */
+.tabel-wrap {
+  max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-card);
-  background-color: var(--surface);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface-container);
 }
 
-#hero li strong {
+.tabel-wrap:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* <table> papan skor semantik; kolom lebar tetap; sel padding 0.5rem 0.375rem. */
+.papan-skor {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background-color: var(--surface-container);
+  font-size: var(--text-body-small);
+  line-height: 1.4;
+}
+
+.papan-skor caption {
+  text-align: left;
+  caption-side: top;
+  padding-block: var(--space-2) var(--space-3);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-medium);
+}
+
+.papan-skor th,
+.papan-skor td {
+  padding: 0.5rem 0.375rem;
+  border-block-end: 1px solid var(--outline-variant);
+  text-align: center;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+/* Lebar kolom tetap lewat class; nama tim sisa ruang, nowrap + ellipsis. */
+.col-peringkat { width: 2.25rem; }
+.col-tim { min-width: 0; }
+.col-soal { width: 2rem; }
+.col-jumlah { width: 2.25rem; }
+.col-waktu { width: 3.5rem; }
+
+.papan-skor .col-peringkat,
+.papan-skor td.kolom-rank { width: 2.25rem; }
+
+.papan-skor thead th {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: var(--text-label-medium);
+  font-weight: 600;
+  border-block-end: 2px solid var(--outline-variant);
+  white-space: nowrap;
+}
+
+.papan-skor th[scope="row"],
+.papan-skor td:nth-child(2) {
+  text-align: left;
+}
+
+.papan-skor tbody th[scope="row"] {
+  font-weight: 600;
+  color: var(--on-surface);
+  /* nama tim sisa ruang; nowrap + overflow hidden + ellipsis. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 1px;
+}
+
+.papan-skor tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+/* Peringkat 1 latar primary-container. */
+.papan-skor tr.peringkat-1 {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.papan-skor tr.peringkat-1 :is(th, td) {
+  border-block-end-color: var(--on-primary-container);
+}
+
+.papan-skor tr.peringkat-1 th[scope="row"] {
+  color: var(--on-primary-container);
+}
+
+/* Angka jumlah selesai + waktu + peringkat pakai JetBrains Mono. */
+.num,
+.papan-skor .num,
+.jumlah,
+.waktu,
+.kolom-rank {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.kolom-rank {
+  font-weight: 600;
+}
+
+/* Sel soal; balon SVG buatan sendiri per warna; belum = garis kecil. */
+.papan-skor td.selesai,
+.papan-skor td.belum {
+  text-align: center;
+  min-width: 2.4rem;
+}
+
+.balon {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: middle;
   display: inline-block;
-  min-width: 12ch;
-  margin-inline-end: var(--space-2);
+}
+
+.balon circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.balon path {
+  fill: currentColor;
+  stroke: none;
+}
+
+.balon path:nth-of-type(1) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.balon path:nth-of-type(3) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* Warna berbeda per soal; token tertiary balon. */
+.balon-a { color: var(--balon-merah); }
+.balon-b { color: var(--balon-kuning); }
+.balon-c { color: var(--balon-hijau); }
+.balon-d { color: var(--balon-biru); }
+.balon-e { color: var(--balon-oranye); }
+
+.papan-skor td.belum {
+  color: var(--on-surface-variant);
 }
 
 /* Tombol filled/tonal/outlined pill; area sentuh minimal 48px. */
@@ -615,6 +1095,23 @@ input[type="reset"]:active::before {
   color: var(--on-secondary-container);
 }
 
+/* Baris tombol; Flexbox wrap; area sentuh tetap minimal 48px. */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3) 0;
+}
+
+/* CSS-only hook untuk markup <p><a class="tombol-utama">…</a></p> dan tombol pada p. */
+p:has(> :is(.btn, .btn-filled, .btn-tonal, .btn-outlined, .tombol-utama, button, input[type="submit"], input[type="button"], input[type="reset"])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* Disabled; tetap kontras, tidak bergerak. */
 .btn:disabled,
 .btn-filled:disabled,
@@ -632,11 +1129,20 @@ textarea:disabled,
   pointer-events: none;
 }
 
-/* Chip kategori; tertiary balon hemat, bukan kartu. */
+/* Chip kategori; tertiary balon hemat, bukan kartu. Flex wrap. */
 .chip-list {
   list-style: none;
   padding: 0;
   margin: var(--space-3) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chip-list > li,
+.chip-list > .chip {
+  margin: 0;
 }
 
 .chip-list > li,
@@ -666,6 +1172,24 @@ textarea:disabled,
   vertical-align: baseline;
 }
 
+/* Balon papan skor 1rem. */
+.papan-skor .balon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Di bawah 560px: sembunyikan kolom waktu; kecilkan font; tanpa scroll horizontal. */
+@media (max-width: 559.98px) {
+  .papan-skor {
+    font-size: 0.8125rem;
+  }
+
+  .papan-skor th.col-waktu,
+  .papan-skor td.waktu {
+    display: none;
+  }
+}
+
 /* Warna balon hemat; tidak semua chip sama bila kategori/status. */
 .chip.balon-merah { border-color: var(--balon-merah); }
 .chip.balon-kuning { border-color: var(--balon-kuning); }
@@ -674,20 +1198,19 @@ textarea:disabled,
 .chip.balon-kuning::before { background-color: var(--balon-kuning); }
 .chip.balon-hijau::before { background-color: var(--balon-hijau); }
 
-/* Kartu M3; bukan menyeragamkan semuanya. */
+/* Artikel/aside tanpa kotak bordered; radius+border hanya tombol/chip/media/tabel. */
 .card,
 article,
 aside {
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-card);
-  background-color: var(--surface-container);
-  padding: var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
   margin-block-end: var(--space-4);
 }
 
-article,
-aside {
-  box-shadow: var(--elevation-1);
+.card {
+  padding: var(--space-4);
 }
 
 article > :last-child,
@@ -697,7 +1220,7 @@ aside > :last-child,
 }
 
 /* Schedule reset agar baris papan skor bukan kartu identik. */
-#tentang > section,
+#tentang section,
 #tentang article,
 .jadwal-papan-skor article,
 #kegiatan article {
@@ -708,52 +1231,155 @@ aside > :last-child,
   box-shadow: none;
 }
 
-/* Jadwal .jadwal-papan-skor = baris papan skor kronologis. */
+/* Jadwal .jadwal-papan-skor ala papan skor; <ol>/<li> tanpa penomoran/panel/latar; CSS Grid. */
 .jadwal-papan-skor {
-  list-style: decimal;
-  list-style-position: inside;
+  list-style: none;
   padding: 0;
-  margin: var(--space-4) 0;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-card);
-  background-color: var(--surface-container);
-  overflow: hidden;
-}
-
-.jadwal-papan-skor > li {
-  padding: var(--space-4);
-  border-block-start: 1px solid var(--outline-variant);
-  border-radius: 0;
-  background-color: var(--surface);
-}
-
-.jadwal-papan-skor > li:first-child {
-  border-block-start: 0;
-}
-
-.jadwal-papan-skor > li:nth-child(odd) {
-  background-color: var(--surface-container-low);
-}
-
-.jadwal-papan-skor article {
   margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  /* Kata tidak terpotong di tengah. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.jadwal-papan-skor * {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.jadwal-papan-skor::marker,
+.jadwal-papan-skor li::marker {
+  content: none;
+  display: none;
+}
+
+/* Tiap <li> satu baris; 3 kolom desktop; tanpa kotak per item; tanpa kolom kosong; min-width:0. */
+.jadwal-papan-skor > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  margin: 0;
+  border-block-end: 1px solid var(--outline-variant);
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+  /* Hover/focus state layer halus, tanpa animasi. */
+  transition: none;
+}
+
+.jadwal-papan-skor > li:last-child {
+  border-block-end: 0;
+}
+
+.jadwal-papan-skor > li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: none;
+}
+
+.jadwal-papan-skor > li:hover::before {
+  opacity: var(--state-hover);
+}
+
+.jadwal-papan-skor > li:focus-within::before {
+  opacity: var(--state-focus);
+}
+
+/* (a) kolom 1 = <time>; slot-day/slot-month/slot-hour. */
+.jadwal-papan-skor > li > time {
+  min-width: 0;
+}
+
+/* <900px: <time> satu baris (day, month, hour sejajar, baseline). */
+.jadwal-papan-skor time {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: normal;
+}
+
+.slot-day {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  /* tanggal besar. */
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--on-surface);
+}
+
+.slot-month {
+  font-size: var(--text-body-small);
+  color: var(--on-surface-variant);
+}
+
+.slot-hour {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  /* jam mono nowrap. */
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+}
+
+/* (b) nama kegiatan + deskripsi. */
+.jadwal-isi {
+  min-width: 0;
 }
 
 .jadwal-papan-skor h3 {
-  margin-block: var(--space-1) var(--space-2);
+  margin-block: 0 var(--space-2);
   font-size: var(--text-title-medium);
+  max-inline-size: none;
+  overflow-wrap: normal;
 }
 
 .jadwal-papan-skor p {
   margin-block: var(--space-1);
 }
 
-.jadwal-papan-skor::marker,
-.jadwal-papan-skor li::marker {
-  color: var(--primary);
-  font-family: var(--font-data);
-  font-weight: 600;
+.jadwal-desc {
+  color: var(--on-surface-variant);
 }
+
+/* (c) lokasi + chip format. */
+.jadwal-lokasi {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.jadwal-lokasi address {
+  margin: 0;
+  max-inline-size: none;
+}
+
+/* Chip format Daring/Luring; ukuran aman, tidak patah. */
+.chip-format {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  max-inline-size: 100%;
+}
+
+.chip-daring { border-color: var(--balon-biru); }
+.chip-luring { border-color: var(--balon-hijau); }
 
 /* id penanda section. */
 #judul-hero,
@@ -786,40 +1412,340 @@ dt {
 dt:first-child { margin-block-start: 0; }
 
 dd {
-  margin-inline-start: 0;
+  /* Indentasi biasa; tanpa border kiri. */
+  margin-inline-start: var(--space-4);
   margin-block: var(--space-1) var(--space-3);
-  padding-inline-start: var(--space-4);
-  border-inline-start: 3px solid var(--outline-variant);
+  padding-inline-start: 0;
+  border-inline-start: 0;
   color: var(--on-surface-variant);
 }
 
-/* Informasi pendaftaran satu section tunggal. */
+/* Tentang acara; dua kolom di min-900px; kolom kiri sticky; tidak ada ruang kosong besar. */
+#tentang > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+#tentang > .container > *,
+.tentang-samping,
+.tentang-isi {
+  min-width: 0;
+}
+
+#tentang .tentang-samping h2,
+#judul-tentang {
+  margin-block-start: 0;
+}
+
+.tentang-intro {
+  margin-block: var(--space-3) 0;
+  color: var(--on-surface-variant);
+}
+
+.tentang-kategori,
+.tentang-ketentuan {
+  margin-block-start: var(--space-5);
+}
+
+/* Kolom kanan. */
+.tentang-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.tentang-isi article {
+  margin-block-end: 0;
+}
+
+/* Ketentuan tim <dl> grid dua kolom; garis tipis horizontal; tanpa kotak per item. */
+.ketentuan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: var(--space-4);
+  padding: 0;
+}
+
+.ketentuan dt {
+  grid-column: 1 / -1;
+  margin-block-start: var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.ketentuan dd {
+  grid-column: 1 / -1;
+  margin: var(--space-1) 0 var(--space-3);
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  color: var(--on-surface-variant);
+}
+
+/* Daftar kegiatan; CSS Grid. Bentuk bervariasi, bukan tiga kartu identik. */
+#kegiatan > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+#kegiatan > .container > h2,
+#kegiatan > .container > p,
+#kegiatan > .container > .jadwal-papan-skor,
+#kegiatan > .container > .daftar-kegiatan {
+  grid-column: 1 / -1;
+}
+
+#kegiatan > .container > h2 {
+  margin-block-start: 0;
+}
+
+/* Utilitas daftar kegiatan (mis. render JS nanti); tidak menambah fitur JS. */
+.daftar-kegiatan {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.daftar-kegiatan > li {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Informasi pendaftaran; pita penuh lebar primary-container. */
 #pendaftaran {
-  background-color: var(--surface-container);
-  border-color: var(--outline);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
 }
 
-#pendaftaran ul {
+#pendaftaran > .container > h2,
+#judul-pendaftaran {
+  color: var(--on-primary-container);
+  margin-block-start: 0;
+}
+
+#pendaftaran a:not(.tombol-utama) {
+  color: var(--on-primary-container);
+  text-decoration-thickness: 1px;
+}
+
+/* Dua kolom di min-900px; kiri syarat; kanan panel tenggat. */
+.pendaftaran-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-block-start: var(--space-5);
+}
+
+.pendaftaran-syarat,
+.pendaftaran-tenggat {
+  min-width: 0;
+}
+
+/* Kiri: syarat pendaftaran, daftar rapi dengan jarak lega. */
+.pendaftaran-syarat ul {
+  list-style: disc;
   padding-inline-start: 1.25rem;
+  margin-block-start: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-#pendaftaran li {
+#pendaftaran.pendaftaran-syarat li,
+.pendaftaran-syarat li {
+  margin-block-end: 0;
+  line-height: 1.55;
+}
+
+.pendaftaran-syarat li::marker {
+  color: var(--on-primary-container);
+}
+
+/* Kanan: panel tenggat. */
+.pendaftaran-tenggat {
+  background-color: var(--surface);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5);
+}
+
+.pendaftaran-tenggat a {
+  color: var(--link);
+}
+
+.pendaftaran-tenggat .tenggat-label {
   margin-block-end: var(--space-2);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-medium);
 }
 
-/* Aside pengumuman. */
+/* Tanggal batas pendaftaran sangat besar; mono. */
+.tenggat-tanggal {
+  margin-block: 0 var(--space-4);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--on-surface);
+}
+
+.pendaftaran-tenggat .button-row {
+  margin-block-start: var(--space-4);
+}
+
+.pendaftaran-tenggat .tombol-utama {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Aside pengumuman; baris tipis di bawah pita; tanpa penanda list; tanpa garis aksen kiri. */
 #pengumuman {
-  border-inline-start: 5px solid var(--tertiary);
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--outline-variant);
   background-color: var(--surface-container-low);
+  padding-block: clamp(32px, 6vw, 64px);
 }
 
-/* Multimedia. */
+#pengumuman > .container > h2,
+#judul-pengumuman {
+  margin-block: 0 var(--space-4);
+}
+
+#pengumuman ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+#pengumuman ul::marker,
+#pengumuman li::marker {
+  content: none;
+  display: none;
+}
+
+#pengumuman li {
+  margin: 0;
+  line-height: 1.55;
+  min-width: 0;
+  /* <900px: garis horizontal antar item. */
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+#pengumuman li:last-child {
+  border-block-end: 0;
+}
+
+/* Multimedia bento; tanpa kotak pembungkus section; tidak ada border; radius media 24px. */
+#multimedia > .container > h2 {
+  margin-block-start: 0;
+}
+
+.media-grid {
+  --media-gap: clamp(12px, 2vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--media-gap);
+  margin-block-start: var(--space-5);
+  min-width: 0;
+}
+
+.media-grid figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Media responsif; radius sama besar 24px; tidak ada border. */
+.media-grid img,
+.media-grid video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 24px;
+  background-color: var(--surface-container-high);
+  object-fit: cover;
+}
+
+/* <figcaption> satu baris di bawah; 0.875rem; on-surface-variant; jarak 8px. */
+.media-grid figcaption {
+  margin-block-start: 8px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--on-surface-variant);
+  max-inline-size: none;
+}
+
+/* Video: width 100%; aspect-ratio 16/9; object-fit cover; latar surface-container-high. */
+.media-video video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  height: auto;
+  border-radius: 24px;
+  background-color: var(--surface-container-high);
+}
+
+/* Kolom kanan dua gambar bertumpuk. */
+.media-stack {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.media-stack .media-figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.media-stack img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  aspect-ratio: 1200 / 900;
+}
+
+/* Galeri; bentuk beda per section; 1 kolom mobile-first. */
+.galeri {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.galeri > li,
+.galeri > figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Multimedia; tanpa kotak; radius pada gambar/video. */
 figure {
   margin: var(--space-4) 0;
-  padding: var(--space-3);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-card);
-  background-color: var(--surface-container);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 figcaption {
@@ -1010,6 +1936,212 @@ svg [stroke-linejoin="round"] { stroke-linejoin: round; }
 
 /* State layer kosong ::before chip; respons aksi tidak menggerakkan konten. */
 .chip::before { transition: none; }
+
+/* TAHAP 4 — breakpoint mobile-first ~600px. */
+@media (min-width: 600px) {
+  /* Daftar kegiatan & galeri 2 kolom. */
+  .daftar-kegiatan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .galeri {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Revisi A — breakpoint 720px: navbar sebaris + footer 3 kolom. */
+@media (min-width: 720px) {
+  /* Menu navbar selalu tampil kanan; sembunyikan toggle. */
+  .nav-toggle-label {
+    display: none;
+  }
+
+  header nav > ul {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    width: auto;
+    order: 0;
+    margin-block-start: 0;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  header nav .nav-aksi {
+    margin-block-start: 0;
+    margin-inline-start: var(--space-1);
+  }
+}
+
+/* Revisi D — footer tiga kolom sama lebar dari 900px; hak cipta penuh di bawah. */
+@media (min-width: 900px) {
+  footer > .container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  footer nav ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* TAHAP 4 — breakpoint ~900px: grid asimetris + papan skor 4 kolom. */
+@media (min-width: 900px) {
+  /* Hero asimetris 7fr/5fr; align-items:center; rata kiri. */
+  #hero > .container {
+    grid-template-columns: 7fr 5fr;
+    column-gap: var(--space-6);
+    align-items: center;
+  }
+
+  /* Fakta <dl> tiga kolom; garis tipis vertikal. */
+  .hero-fakta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block-end: 1px solid var(--outline-variant);
+  }
+
+  .hero-fakta .fakta-item {
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--outline-variant);
+    padding-inline: var(--space-4);
+  }
+
+  .hero-fakta .fakta-item:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  /* Tentang dua kolom; kiri sticky (judul + chip); kanan isi + ketentuan. */
+  #tentang > .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+
+  .tentang-samping {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+  }
+
+  /* Ketentuan tim grid dua kolom: istilah 12rem / penjelasan 1fr. */
+  .ketentuan {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: 0;
+  }
+
+  .ketentuan dt {
+    grid-column: 1;
+    margin-block-start: 0;
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--outline-variant);
+  }
+
+  .ketentuan dd {
+    grid-column: 2;
+    margin: 0;
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--outline-variant);
+  }
+
+  /* Baris papan skor: grid tepat 3 kolom; kolom 1=<time>, 2=judul+desc, 3=lokasi+chip; min-width:0; tanpa kolom kosong. */
+  .jadwal-papan-skor > li {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 15rem;
+    column-gap: clamp(1rem, 3vw, 2.5rem);
+    row-gap: var(--space-3);
+    align-items: start;
+  }
+
+  .jadwal-papan-skor > li > * {
+    min-width: 0;
+  }
+
+  .jadwal-papan-skor > li > time { grid-column: 1; }
+  .jadwal-papan-skor > li > .jadwal-isi { grid-column: 2; }
+  .jadwal-papan-skor > li > .jadwal-lokasi { grid-column: 3; }
+
+  /* <time> multi-slot kolom. */
+  .jadwal-papan-skor time {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  /* Bento 12 kolom dari 900px; video span 8 (16/9); kanan span 4 dua gambar bertumpuk; tinggi sama. */
+  .media-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .media-video {
+    grid-column: span 8;
+  }
+
+  .media-grid video {
+    aspect-ratio: 16 / 9;
+  }
+
+  .media-stack {
+    grid-column: span 4;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--media-gap);
+    height: 100%;
+    min-width: 0;
+  }
+
+  .media-stack .media-figure {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 0;
+  }
+
+  .media-stack img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
+
+  /* Informasi pendaftaran dua kolom. */
+  .pendaftaran-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  /* Pengumuman tiga poin berjajar sama lebar; garis tipis vertikal. */
+  #pengumuman ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  #pengumuman li {
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4);
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--outline-variant);
+  }
+
+  #pengumuman li:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  #pengumuman li:last-child {
+    padding-inline-end: 0;
+  }
+}
+
+/* TAHAP 4 — breakpoint ~1200px: container 1200px + galeri 3 kolom. */
+@media (min-width: 1200px) {
+  .galeri {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 /* Hormati prefers-reduced-motion. */
 @media (prefers-reduced-motion: reduce) {
