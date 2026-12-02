@@ -1,5 +1,6 @@
-// Modul utama penghubung event dan alur aplikasi - TAHAP 6 validasi + tampilan data (memori).
+// Modul utama penghubung event dan alur aplikasi - TAHAP 8 login simulasi + navbar + TAHAP 7 storage.
 import { FIELD_RULES, validateForm, validateField } from "./validation.js";
+import { login, logout, isLoggedIn, getSession } from "./auth.js";
 import {
   setFieldError,
   setFieldValid,
@@ -8,11 +9,19 @@ import {
   setFeedback,
   clearFeedback,
   renderPendaftar,
-  findField
+  findField,
+  updateNavbar
 } from "./ui.js";
+import {
+  getPendaftar,
+  simpanPendaftar,
+  hapusPendaftar,
+  clearPendaftar,
+  cekDuplikatDanKuota,
+  registerPendaftar
+} from "./storage.js";
 
-/* Data pendaftar hanya di memori; penyimpanan localStorage TAHAP 7. */
-const dataPendaftar = [];
+/* Data pendaftar persisten di localStorage; tidak lagi array memori TAHAP 6. */
 
 /* ---------- Baca nilai form (FormData) ---------- */
 const readFormData = (form) => {
@@ -83,11 +92,11 @@ const toRow = (d) => ({
   catatan: d["catatan"] ?? ""
 });
 
-/* ---------- Render ulang tabel ---------- */
+/* ---------- Render ulang tabel dari localStorage ---------- */
 const rerenderTable = () => {
   const tbody = document.getElementById("tbody-pendaftar");
   const emptyEl = document.getElementById("kosong-data-pendaftar");
-  renderPendaftar(tbody, emptyEl, dataPendaftar);
+  renderPendaftar(tbody, emptyEl, getPendaftar());
 };
 
 /* ---------- Submit ---------- */
@@ -119,19 +128,33 @@ const handleSubmit = (form, feedback) => (event) => {
     return;
   }
 
-  // Valid: tambahkan ke array memori, kosongkan form, feedback sukses ringkas, render tabel.
+  // TAHAP 7: cegah nama tim duplikat (case-insensitive) + kuota penuh berdasarkan data tersimpan.
   const row = toRow(data);
-  dataPendaftar.push(row);
+  const existing = getPendaftar();
+  const cek = cekDuplikatDanKuota(row, existing);
+  if (!cek.ok) {
+    setFeedback(feedback, cek.message, "error");
+    setFieldError(errorTarget(form, "nama-tim", FIELD_RULES["nama-tim"]), cek.message, FIELD_RULES["nama-tim"].errorId);
+    focusFirstInvalid(form);
+    return;
+  }
+
+  // Valid + lolos duplikat/kuota: simpan ke localStorage + id unik + timestamp.
+  const saved = simpanPendaftar(row);
+  if (!saved.ok) {
+    setFeedback(feedback, "Pendaftaran tidak dapat disimpan di perangkat ini. Periksa pengaturan penyimpanan browser.", "error");
+    return;
+  }
 
   form.reset();
   clearAllErrors(form, FIELD_RULES);
 
   const ringkas =
-    `Tim "${row.namaTim}" berhasil didaftarkan. ` +
-    `Kategori: ${row.kategori}. ` +
-    `Jumlah anggota: ${row.jumlahAnggota}. ` +
-    `Ketua: ${row.ketua}. ` +
-    `Babak: ${row.babak}.`;
+    `Tim "${saved.record.namaTim}" berhasil didaftarkan. ` +
+    `Kategori: ${saved.record.kategori}. ` +
+    `Jumlah anggota: ${saved.record.jumlahAnggota}. ` +
+    `Ketua: ${saved.record.ketua}. ` +
+    `Babak: ${saved.record.babak}.`;
   setFeedback(feedback, ringkas, "success");
 
   rerenderTable();
@@ -141,10 +164,30 @@ const handleSubmit = (form, feedback) => (event) => {
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-daftar");
   const feedback = document.getElementById("feedback");
+
+  // TAHAP 8: navbar Login/Peserta+Logout di semua halaman + login + peserta.
+  navRender = initNav();
+  initLogin();
+  initPeserta();
+
   if (!form) return;
 
-  // Tabel awal: "belum ada data"
+  // TAHAP 7: render tabel otomatis dari localStorage saat halaman dimuat.
   rerenderTable();
+
+  // Tombol "Hapus semua data demo" dengan konfirmasi.
+  const hapusSemua = document.getElementById("hapus-semua-data");
+  hapusSemua?.addEventListener("click", () => {
+    if (getPendaftar().length === 0) {
+      setFeedback(feedback, "Belum ada pendaftar untuk dihapus.", "error");
+      return;
+    }
+    const yakin = window.confirm("Hapus semua data pendaftaran demo? Data di perangkat ini tidak dapat dikembalikan.");
+    if (!yakin) return;
+    clearPendaftar();
+    setFeedback(feedback, "Semua data pendaftaran demo dihapus.", "success");
+    rerenderTable();
+  });
 
   // Submit
   form.addEventListener("submit", handleSubmit(form, feedback));
@@ -160,3 +203,104 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+/* ================= TAHAP 8: Login simulasi + navbar ================= */
+
+/* Navbar auth di semua halaman. */
+const initNav = () => {
+  const navAuth = document.getElementById("nav-auth") ??
+    document.querySelector("header nav .nav-aksi:last-child");
+  const render = () => updateNavbar(isLoggedIn(), navAuth, { onLogout: handleLogout });
+  render();
+  return render;
+};
+
+let navRender = null;
+
+/* Logout handler. */
+const handleLogout = (event) => {
+  event?.preventDefault?.();
+  logout();
+  navRender?.();
+  window.location.href = "login.html";
+};
+
+/* Login page. */
+const initLogin = () => {
+  const form = document.getElementById("form-login");
+  const loginFeedback = document.getElementById("feedback-login") ?? document.getElementById("login-error");
+  const statusEl = document.getElementById("login-status") ?? document.getElementById("login-loading");
+  const submitBtn = document.getElementById("login-submit") ?? form?.querySelector("[type=submit]");
+
+  // Sudah login & membuka login.html -> arahkan ke peserta.html.
+  if (isLoggedIn() && form) {
+    window.location.replace("peserta.html");
+    return;
+  }
+  if (!form) return;
+
+  const usernameEl = form.querySelector("#username") ?? form.querySelector('[name="username"]');
+  const passwordEl = form.querySelector("#password") ?? form.querySelector('[name="password"]');
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearFeedback(loginFeedback);
+    if (statusEl) { statusEl.textContent = ""; statusEl.hidden = false; }
+
+    const username = usernameEl?.value ?? "";
+    const password = passwordEl?.value ?? "";
+
+    // Validasi minimal field kosong
+    if (!username.trim() || !password) {
+      setFeedback(loginFeedback, "Username dan password wajib diisi.", "error");
+      (username.trim() ? passwordEl : usernameEl)?.focus();
+      return;
+    }
+
+    // Loading: nonaktifkan tombol + aria-busy
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute("aria-disabled", "true"); }
+    form.setAttribute("aria-busy", "true");
+    if (statusEl) statusEl.textContent = "Memproses... masuk.";
+    if (submitBtn) submitBtn.dataset.originalText = submitBtn.textContent;
+    if (submitBtn) submitBtn.textContent = "Memproses...";
+
+    try {
+      await login(username, password); // async/await; auth.login memakai await delay(~1000ms)
+      setFeedback(loginFeedback, "Login berhasil. Mengalihkan ke halaman peserta...", "success");
+      if (statusEl) statusEl.textContent = "Login berhasil.";
+      navRender?.();
+      window.location.href = "peserta.html"; // redirect sukses
+    } catch (error) {
+      setFeedback(loginFeedback, error?.message ?? "Login gagal. Periksa username dan password.", "error");
+      if (statusEl) statusEl.textContent = "";
+      // noop
+    } finally {
+      // Re-enable tombol + clear loading
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.setAttribute("aria-disabled", "false");
+        submitBtn.textContent = submitBtn.dataset.originalText ?? "Masuk";
+      }
+      form.setAttribute("aria-busy", "false");
+    }
+  });
+};
+
+/* Halaman peserta. */
+const initPeserta = () => {
+  const page = document.getElementById("peserta");
+  if (!page) return;
+  // Harus login; kalau belum -> login.html.
+  if (!isLoggedIn()) {
+    window.location.replace("login.html");
+    return;
+  }
+  const session = getSession();
+  const info = document.getElementById("peserta-sesi");
+  if (info && session) {
+    info.textContent = `Sesi aktif untuk ${session.username}. Kedaluwarsa ${new Date(session.expiresAt).toLocaleString("id-ID")}.`;
+  }
+  const logoutBtn = document.getElementById("logout-peserta");
+  logoutBtn?.addEventListener("click", handleLogout);
+};
+

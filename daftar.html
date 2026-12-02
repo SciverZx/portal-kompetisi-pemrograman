@@ -33,7 +33,7 @@
           <li><a href="index.html#multimedia">Multimedia</a></li>
           <li><a href="index.html#pendaftaran">Pendaftaran</a></li>
           <li class="nav-aksi"><a class="btn-tonal" href="daftar.html" aria-current="page">Daftar</a></li>
-          <li class="nav-aksi"><a class="nav-login" href="login.html">Login</a></li>
+          <li class="nav-aksi" id="nav-auth"><a class="nav-login" href="login.html">Login</a></li>
         </ul>
       </nav>
     </div>
@@ -175,7 +175,8 @@
       <!-- Area data pendaftar; tabel dengan thead + tbody kosong; belum ada data. -->
       <section id="data-pendaftar" aria-labelledby="judul-data-pendaftar">
         <h2 id="judul-data-pendaftar">Data tim terdaftar</h2>
-        <p id="kosong-data-pendaftar" class="table-empty">Belum ada data. Daftarkan tim untuk menampilkan data di sini.</p>
+        <p class="form-hint"><button id="hapus-semua-data" type="button" class="btn-outlined">Hapus semua data demo</button></p>
+        <p id="kosong-data-pendaftar" class="table-empty" aria-live="polite">Belum ada pendaftar. Daftarkan tim untuk menampilkan data di sini.</p>
 
         <div class="table-wrap" role="region" aria-label="Data tim terdaftar" tabindex="0">
           <table class="tabel-data" id="tabel-pendaftar">

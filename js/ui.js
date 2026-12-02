@@ -93,6 +93,39 @@ export const setFeedback = (feedbackEl, message, type = "success") => {
   feedbackEl.setAttribute("role", type === "error" ? "alert" : "status");
 };
 
+/* ---------- Navbar auth (TAHAP 8) ---------- */
+
+/**
+ * Update navbar: "Login" bila belum login; "Peserta" + "Logout" bila sudah.
+ * `navAuthEl` biasanya <li id="nav-auth">. Aman XSS.
+ */
+export const updateNavbar = (isLoggedIn, navAuthEl, { onLogout } = {}) => {
+  if (!navAuthEl) return;
+  navAuthEl.textContent = ""; // clear
+
+  if (isLoggedIn) {
+    const peserta = document.createElement("a");
+    peserta.className = "nav-login";
+    peserta.href = "peserta.html";
+    peserta.textContent = "Peserta";
+
+    const logoutBtn = document.createElement("button");
+    logoutBtn.type = "button";
+    logoutBtn.className = "btn-outlined nav-logout";
+    logoutBtn.id = "nav-logout";
+    logoutBtn.textContent = "Logout";
+
+    navAuthEl.append(peserta, document.createTextNode(" "), logoutBtn);
+    if (onLogout) logoutBtn.addEventListener("click", onLogout);
+  } else {
+    const loginLink = document.createElement("a");
+    loginLink.className = "nav-login";
+    loginLink.href = "login.html";
+    loginLink.textContent = "Login";
+    navAuthEl.append(loginLink);
+  }
+};
+
 /* ---------- XSS-safe ---------- */
 
 /** Escape HTML untuk template literal innerHTML. */
@@ -129,6 +162,6 @@ export const renderPendaftar = (tbody, emptyEl, rows = []) => {
   tbody.innerHTML = list.map(renderPendaftarRow).join("");
   if (emptyEl) {
     emptyEl.hidden = list.length > 0;
-    if (list.length === 0) emptyEl.textContent = "Belum ada data. Daftarkan tim untuk menampilkan data di sini.";
+    if (list.length === 0) emptyEl.textContent = "Belum ada pendaftar. Daftarkan tim untuk menampilkan data di sini.";
   }
 };

@@ -592,7 +592,7 @@ header nav .nav-aksi {
 
 /* Footer: CSS Grid 3 kolom; satu baris hak cipta; menumpuk di bawah 720px. */
 footer {
-  margin-block-start: 0;
+  margin-block-start: clamp(24px, 4vw, 48px);
   line-height: 1.6;
   padding-block: var(--space-7);
 }
@@ -2354,7 +2354,17 @@ select:disabled {
 /* Area data pendaftar. */
 #data-pendaftar {
   margin-block-start: var(--space-7);
+  margin-block-end: clamp(48px, 6vw, 88px);
+  padding-block-end: clamp(24px, 4vw, 48px);
   min-width: 0;
+}
+
+#data-pendaftar .table-wrap {
+  margin-block-end: clamp(24px, 4vw, 48px);
+}
+
+#data-pendaftar .table-empty {
+  margin-block-end: var(--space-3);
 }
 
 .table-empty {
