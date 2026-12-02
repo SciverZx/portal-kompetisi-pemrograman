@@ -42,7 +42,6 @@ Tampilan memakai gaya Material You (Material Design 3) yang ditulis sendiri deng
 ├── login.html          login simulasi
 ├── peserta.html        halaman peserta (butuh sesi)
 ├── README.md
-├── AGENTS.md           konteks proyek untuk agent coding
 ├── css/
 │   └── style.css       gaya, token warna, tema, dan responsif
 ├── js/
