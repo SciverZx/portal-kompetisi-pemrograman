@@ -57,6 +57,7 @@ body {
   /* Body flex column; footer menempel di bawah. */
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   min-height: 100dvh;
 }
 
@@ -165,6 +166,8 @@ video {
 
   /* Fokus, link, disabled. */
   --focus-ring: var(--teal-aksi);
+  /* Glow teal pada fokus (tambahan outline, kontras tetap). */
+  --focus-glow: color-mix(in srgb, var(--focus-ring) 28%, transparent);
   --link: var(--teal-dalam);
   --link-hover: var(--teal-aksi);
   --disabled-opacity: 0.56;
@@ -178,6 +181,10 @@ video {
   --radius-card: 20px;
   --radius-panel: 28px;
   --radius-pill: 999px;
+
+  /* Kartu login: padding 40px + shadow lembut + border tipis teal. */
+  --card-padding: 40px;
+  --card-shadow: 0 1px 2px color-mix(in srgb, var(--primary) 12%, transparent), 0 8px 24px color-mix(in srgb, var(--on-surface) 10%, transparent);
 
   /* Spacing skala M3. */
   --space-1: 4px;
@@ -226,6 +233,9 @@ video {
 
   /* Panjang baris isi maksimal 65ch. */
   --max-line: 65ch;
+
+  /* Lebar inner container maksimal. */
+  --container-max: 1200px;
 }
 
 /* Tema gelap; bukan hitam pekat + hijau neon. */
@@ -280,6 +290,9 @@ video {
 
     --elevation-1: 0 0 0 1px var(--outline-variant);
     --elevation-2: 0 0 0 1px var(--outline-variant), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    /* Kartu login shadow lembut gelap. */
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -650,7 +663,8 @@ main > section > .container,
 main > aside > .container,
 header > .container,
 footer > .container {
-  width: min(100% - 2 * clamp(16px, 4vw, 48px), 1200px);
+  width: min(100% - 2 * clamp(16px, 4vw, 48px), var(--container-max));
+  max-width: var(--container-max);
   margin-inline: auto;
   min-width: 0;
 }
@@ -1519,10 +1533,13 @@ dd {
   min-width: 0;
 }
 
-/* Informasi pendaftaran; pita penuh lebar primary-container. */
+/* Informasi pendaftaran; pita penuh lebar primary-container; jarak atas lega. */
 #pendaftaran {
   background-color: var(--primary-container);
   color: var(--on-primary-container);
+  margin-block-start: clamp(24px, 4vw, 48px);
+  padding-block-start: clamp(40px, 6vw, 88px);
+  scroll-margin-block-start: clamp(72px, 10vw, 112px);
 }
 
 #pendaftaran > .container > h2,
@@ -2144,6 +2161,15 @@ svg [stroke-linejoin="round"] { stroke-linejoin: round; }
 }
 
 /* TAHAP 5 — Form pendaftaran; layout Grid/Flexbox; state; error; tabel responsif. */
+#konten-utama {
+  padding-block-start: clamp(24px, 4vw, 48px);
+  padding-top: clamp(24px, 4vw, 48px);
+}
+
+#konten-utama > .container > h1 {
+  margin-block-end: var(--space-4);
+}
+
 #form-daftar,
 .form-daftar {
   max-width: 100%;
@@ -2163,6 +2189,11 @@ svg [stroke-linejoin="round"] { stroke-linejoin: round; }
   color: var(--on-surface-variant);
   font-size: var(--text-body-small);
   line-height: 1.5;
+}
+
+.form-intro {
+  margin-block: var(--space-4) var(--space-5);
+  max-inline-size: 68ch;
 }
 
 .form-hint {
@@ -2351,6 +2382,11 @@ select:disabled {
   color: var(--on-surface);
 }
 
+/* Tombol hapus semua data: jarak (gap) dengan tabel. */
+#data-pendaftar > p.form-hint {
+  margin-block-end: var(--space-4);
+}
+
 /* Area data pendaftar. */
 #data-pendaftar {
   margin-block-start: var(--space-7);
@@ -2360,6 +2396,7 @@ select:disabled {
 }
 
 #data-pendaftar .table-wrap {
+  margin-block-start: var(--space-4);
   margin-block-end: clamp(24px, 4vw, 48px);
 }
 
@@ -2463,6 +2500,453 @@ table.tabel-data,
     flex-wrap: wrap;
     gap: var(--space-4);
   }
+}
+
+/* TAHAP 9 — Halaman peserta; hidden; grid/flex; responsif. */
+[hidden] { display: none !important; }
+
+/* Halaman peserta: gap atas agar konten tidak menempel navbar. */
+#peserta {
+  padding-block-start: clamp(24px, 4vw, 48px);
+}
+
+.peserta-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.peserta-guard {
+  padding-block: var(--space-5);
+  margin-block: var(--space-4);
+}
+
+.peserta-guard h2 {
+  margin-block-start: 0;
+}
+
+.peserta-sapaan,
+.peserta-sesi-section,
+#peserta-pendaftaran {
+  min-width: 0;
+}
+
+.peserta-nama {
+  font-size: var(--text-title-large);
+}
+
+/* Info sesi <dl>; grid; min-width 0. */
+.peserta-sesi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  padding: 0;
+}
+
+.peserta-sesi-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.peserta-sesi dt {
+  font-size: var(--text-label-medium);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.peserta-sesi dd {
+  margin: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  overflow-wrap: break-word;
+}
+
+.peserta-data {
+  min-width: 0;
+}
+
+/* Responsif: info sesi multi-kolom dari 600px; grid peserta. */
+@media (min-width: 600px) {
+  .peserta-sesi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .peserta-sesi-item {
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--outline-variant);
+    padding-inline: var(--space-3);
+  }
+
+  .peserta-sesi-item:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .peserta-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #peserta-pendaftaran {
+    grid-column: 1 / -1;
+  }
+}
+
+/* TAHAP 10 — ringkasan + filter kompetisi pemrograman. */
+.peserta-ringkasan {
+  min-width: 0;
+  margin-block-end: var(--space-4);
+}
+
+.ringkasan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.ringkasan-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--outline-variant);
+  min-width: 0;
+}
+
+.ringkasan-label {
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-medium);
+}
+
+.ringkasan-item strong {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.ringkasan-kategori {
+  margin-block: var(--space-3) 0;
+}
+
+.peserta-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-input);
+  min-width: 0;
+}
+
+.peserta-filter .field {
+  margin-block-end: 0;
+}
+
+#filter-status {
+  margin-block: var(--space-2) var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .ringkasan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .peserta-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .peserta-filter .button-row {
+    grid-column: 1 / -1;
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .peserta-filter {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: end;
+  }
+
+  .peserta-filter .button-row {
+    grid-column: auto;
+  }
+}
+
+/* ================= Login — kartu center antara navbar & footer; scoped body.login-page ================= */
+
+body.login-page {
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: none;
+}
+
+/* Navbar + footer full width; isi di dalamnya .container max-width 1200px (global). */
+body.login-page > header,
+body.login-page > footer {
+  width: 100%;
+  max-width: none;
+}
+
+body.login-page > footer { margin-block-start: 0; }
+
+/* Main full width; tidak di-cap; center kartu horizontal + vertikal; sisa tinggi antara navbar & footer. */
+body.login-page #konten-utama.login-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: clamp(24px, 4vw, 48px);
+  padding-inline: clamp(16px, 4vw, 48px);
+  min-width: 0;
+}
+
+/* Kartu: max-width 420px; padding 40px; radius 20px; border tipis teal; shadow lembut; tinggi ikut konten. */
+body.login-page .login-panel {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin-inline: auto;
+  padding: var(--card-padding);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-card);
+  background-color: var(--surface-container);
+  box-shadow: var(--card-shadow);
+}
+
+body.login-page .login-panel .login-judul {
+  margin-block: 0 var(--space-2);
+  font-size: var(--text-headline-medium);
+  line-height: var(--leading-headline);
+}
+
+body.login-page .login-panel .login-subteks {
+  margin-block: 0 var(--space-5);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-medium);
+  max-inline-size: none;
+}
+
+/* Form. */
+body.login-page .form-login { margin-block-start: 0; gap: var(--space-4); }
+body.login-page .form-login .field { margin-block-end: 0; }
+body.login-page .form-login .button-row { margin-block-start: var(--space-2); margin-block-end: 0; }
+
+/* Input: tinggi 48px; radius 12px; border netral; placeholder; (focus glow di bawah). */
+body.login-page .form-login input[type="text"],
+body.login-page .form-login input[type="password"] {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-input);
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-size: var(--text-body-large);
+}
+
+body.login-page .form-login input::placeholder { color: var(--on-surface-variant); opacity: 1; }
+
+/* Netralisasi input:invalid (novalidate); border netral sampai field benar-benar aria-invalid. */
+body.login-page .form-login input:invalid:not([aria-invalid="true"]) {
+  border-color: var(--outline);
+  outline-color: var(--focus-ring);
+}
+
+/* Border error hanya setelah blur/submit menandai aria-invalid. */
+body.login-page .form-login input[aria-invalid="true"],
+body.login-page .form-login input.is-invalid { border-color: var(--error); }
+
+/* Focus state glow teal jelas + focus-visible (kontras tetap). */
+body.login-page .form-login input:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-glow);
+}
+
+body.login-page .form-login input[aria-invalid="true"]:focus-visible {
+  border-color: var(--error);
+  outline-color: var(--error);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 25%, transparent);
+}
+
+/* Show/hide password di dalam input. */
+body.login-page .form-login .input-wrap { position: relative; display: block; width: 100%; }
+body.login-page .form-login .input-wrap input { padding-inline-end: calc(48px + var(--space-2)); }
+
+body.login-page .password-toggle {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background-color: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+body.login-page .password-toggle:hover { color: var(--on-surface); }
+body.login-page .password-toggle svg { width: 20px; height: 20px; }
+
+/* Baris "Ingat saya" + link "Lupa password?". */
+body.login-page .login-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block: calc(var(--space-1) * -1) 0;
+}
+
+body.login-page .login-opts .ingat-saya {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  min-height: 48px;
+  font-weight: 500;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+body.login-page .login-opts .ingat-saya input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+body.login-page .login-opts .lupa-password { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* Tombol Masuk: full width sejajar input; tinggi 48px; font 16px semibold; hover/active/disabled via global state. */
+body.login-page .form-login .tombol-utama {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  min-width: 0;
+  margin-inline: 0;
+  margin-block: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  flex: 1 1 auto;
+}
+
+/* Loading spinner (CSS-only) saat form aria-busy; pakai ::after, tidak menghapus label. */
+@keyframes login-spin { to { transform: rotate(360deg); } }
+
+body.login-page form[aria-busy="true"] .tombol-utama::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: login-spin 700ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.login-page form[aria-busy="true"] .tombol-utama::after { animation-name: none; }
+}
+
+/* "Belum punya akun? Daftar" di bawah tombol. */
+body.login-page .login-signup {
+  margin-block: var(--space-4) 0;
+  text-align: center;
+  color: var(--on-surface-variant);
+  max-inline-size: none;
+}
+
+/* Feedback + alert. */
+body.login-page #login-status,
+body.login-page #feedback-login { min-height: 1.5em; }
+
+body.login-page #feedback-login.is-error {
+  padding: var(--space-3);
+  border-radius: var(--radius-input);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+body.login-page #feedback-login.is-success {
+  padding: var(--space-3);
+  border-radius: var(--radius-input);
+  background-color: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+/* Footer login satu baris; full width; container 1200px; tumpuk di layar kecil. */
+body.login-page > footer > .container.footer-oneline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  grid-template-columns: none;
+}
+
+body.login-page > footer > .container.footer-oneline p { margin: 0; }
+
+/* .footer-copyright global menambah garis atas; di footer satu baris dinonaktifkan. */
+body.login-page > footer > .container.footer-oneline .footer-copyright {
+  grid-column: auto;
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* Efek visual TAHAP 10b; fallback; reduced-motion. */
+.rough-annotation { pointer-events: none; }
+
+.lottie-holder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+  color: var(--tertiary);
+}
+
+.lottie-holder svg { width: 28px; height: 28px; }
+.lottie-fallback-check { display: block; }
+
+#feedback.is-success { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rough-annotation { transition: none !important; animation-duration: 0.001ms !important; }
 }
 
 /* Hormati prefers-reduced-motion. */

@@ -287,9 +287,9 @@
         <!-- Bento .media-grid; tanpa kotak pembungkus section. -->
         <div class="media-grid">
           <figure class="media-video">
+            <!-- Video: poster SVG ada; tambahkan assets/media/zcode-teaser.mp4 untuk sumber video; tanpa sumber hilang + tanpa 404. -->
             <video controls playsinline preload="metadata" poster="assets/images/poster-papan-skor.svg" width="1280" height="720">
-              <source src="assets/media/zcode-teaser.mp4" type="video/mp4">
-              Browser Anda tidak mendukung elemen video. <a href="assets/media/zcode-teaser.mp4" download>Unduh video ZCode Championship</a>.
+              Browser Anda tidak mendukung elemen video. <span>Poster: <a href="assets/images/poster-papan-skor.svg">papan skor contoh</a>.</span>
             </video>
             <figcaption>Ilustrasi papan skor babak final</figcaption>
           </figure>
@@ -335,7 +335,7 @@
 
             <address>
               <strong>Kontak panitia:</strong><br>
-              Email <a href="mailto:panitia@zcodechamp.ac.id">panitia@zcodechamp.ac.id</a><br>
+              Email <a href="mailto:250040027@stikom-bali.ac.id">250040027@stikom-bali.ac.id</a><br>
               WhatsApp 0821-9876-5432
             </address>
 
@@ -385,6 +385,8 @@
     </div>
   </footer>
 
+  <script defer src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+  <script type="module" src="js/annotate.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -32,8 +32,6 @@ export const PESAN = {
 };
 
 /* ---------- Utilitas ---------- */
-export const trim = (value) => (typeof value === "string" ? value.trim() : value);
-
 export const isBlank = (value) =>
   value === null ||
   value === undefined ||
@@ -44,20 +42,6 @@ export const isBlank = (value) =>
 /** Kolom wajib tidak kosong. */
 export const required = (value, message = PESAN.wajib) =>
   isBlank(value) ? message : "";
-
-/** Panjang minimal nama/karakter. */
-export const minLength = (value, min, message) => {
-  const s = String(value ?? "").trim();
-  if (s.length >= min) return "";
-  return message ?? `Minimal ${min} karakter.`;
-};
-
-/** Panjang maksimal (opsional). */
-export const maxLength = (value, max, message) => {
-  const s = String(value ?? "").trim();
-  if (s.length <= max) return "";
-  return message ?? `Maksimal ${max} karakter.`;
-};
 
 /* Email: format dasar robust, Bahasa Indonesia. */
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u;
@@ -91,10 +75,6 @@ export const telponIndonesia = (value, message = PESAN.telponFormat) => {
 };
 
 /* ---------- Pilihan select / radio / checkbox ---------- */
-
-/** Select wajib dipilih (nilai tidak kosong). */
-export const selectWajib = (value, message = PESAN.kategoriKosong) =>
-  isBlank(value) ? message : "";
 
 /** Radio group wajib salah satu dipilih. */
 export const radioWajib = (value, message = PESAN.babakKosong) =>
@@ -160,6 +140,13 @@ export const jumlahAnggota = (
   return "";
 };
 
+/** Jumlah anggota dari data form, di-clamp 1–3 (ketua dihitung salah satu). */
+export const jumlahAnggotaDariData = (data) => {
+  const n = Number.parseInt(String(data?.["jumlah-anggota"] ?? ANGGOTA_MIN), 10);
+  if (!Number.isFinite(n)) return ANGGOTA_MIN;
+  return Math.min(ANGGOTA_MAX, Math.max(ANGGOTA_MIN, n));
+};
+
 /* ---------- Objek aturan per field + validasi semua ---------- */
 
 /** `get` ambil nilai field dari data object (name). */
@@ -212,12 +199,24 @@ export const FIELD_RULES = {
     required: true,
     validate: (value) => telponIndonesia(value)
   },
+  /*
+   * Nama anggota tambahan mengikuti jumlah-anggota; ketua dihitung sebagai salah satu anggota.
+   * jumlah-anggota=1: tidak ada nama anggota tambahan (nama ketua saja cukup).
+   * jumlah-anggota=2: 1 nama anggota tambahan (nama-anggota). jumlah-anggota=3: 2 (nama-anggota + nama-anggota-2).
+   */
   "nama-anggota": {
     name: "nama-anggota",
-    label: "Nama anggota",
+    label: "Nama anggota ke-2",
     errorId: "error-nama-anggota",
-    required: true,
-    validate: (value) => namaAnggota(value)
+    required: false,
+    validate: (value, data) => (jumlahAnggotaDariData(data) >= 2 ? namaAnggota(value) : "")
+  },
+  "nama-anggota-2": {
+    name: "nama-anggota-2",
+    label: "Nama anggota ke-3",
+    errorId: "error-nama-anggota-2",
+    required: false,
+    validate: (value, data) => (jumlahAnggotaDariData(data) >= ANGGOTA_MAX ? namaAnggota(value) : "")
   },
   babak: {
     name: "babak",

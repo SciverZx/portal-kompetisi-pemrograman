@@ -37,23 +37,103 @@
     </div>
   </header>
 
-  <main class="container" id="peserta">
+  <main class="container" id="peserta" aria-busy="true">
     <h1>Dashboard Peserta</h1>
 
-    <section aria-labelledby="judul-sesi">
-      <h2 id="judul-sesi">Sesi aktif</h2>
-      <p id="peserta-sesi" role="status" aria-live="polite">Memeriksa sesi...</p>
-      <p class="button-row">
-        <button id="logout-peserta" type="button" class="btn-outlined">Logout</button>
-      </p>
-    </section>
+    <!-- Guard sesi: konten peserta tidak tampil sebelum pengecekan. -->
+    <div id="peserta-loading" class="form-feedback" role="status" aria-live="polite">Memeriksa sesi...</div>
 
-    <section aria-labelledby="judul-pendaftaran-peserta">
-      <h2 id="judul-pendaftaran-peserta">Pendaftaran</h2>
-      <p>
-        <a class="tombol-utama" href="daftar.html">Daftarkan tim</a>
+    <div id="peserta-guard" class="peserta-guard" role="alert" aria-live="assertive" hidden>
+      <h2>Silakan login terlebih dahulu</h2>
+      <p id="peserta-guard-msg">Sesi tidak ditemukan atau sudah kedaluwarsa. Masuk untuk melihat halaman peserta.</p>
+      <p class="button-row">
+        <a id="peserta-login-now" class="tombol-utama" href="login.html">Masuk</a>
       </p>
-    </section>
+      <p id="peserta-guard-note" class="form-hint"></p>
+    </div>
+
+    <div id="peserta-content" class="peserta-content" hidden>
+      <section aria-labelledby="judul-sapaan" class="peserta-sapaan">
+        <h2 id="judul-sapaan">Sapaan</h2>
+        <p id="peserta-sapaan" class="peserta-nama"><strong>Halo, peserta</strong></p>
+        <p id="peserta-selamat">Selamat datang di halaman peserta ZCode Championship.</p>
+      </section>
+
+      <section aria-labelledby="judul-sesi" class="peserta-sesi-section">
+        <h2 id="judul-sesi">Sesi aktif</h2>
+        <dl id="peserta-sesi" class="peserta-sesi" role="status" aria-live="polite">
+          <div class="peserta-sesi-item"><dt>Username</dt><dd id="sesi-username">peserta</dd></div>
+          <div class="peserta-sesi-item"><dt>Waktu login</dt><dd id="sesi-login-at">-</dd></div>
+          <div class="peserta-sesi-item"><dt>Kedaluwarsa</dt><dd id="sesi-expires-at">-</dd></div>
+        </dl>
+        <p class="button-row">
+          <button id="logout-peserta" type="button" class="btn-outlined">Logout</button>
+        </p>
+      </section>
+
+      <section aria-labelledby="judul-pendaftaran-peserta" id="peserta-pendaftaran">
+        <h2 id="judul-pendaftaran-peserta">Data pendaftaran saya</h2>
+
+        <!-- Ringkasan tim. -->
+        <section id="peserta-ringkasan" class="peserta-ringkasan" aria-labelledby="judul-ringkasan">
+          <h3 id="judul-ringkasan">Ringkasan tim</h3>
+          <div id="ringkasan-grid" class="ringkasan-grid">
+            <p class="ringkasan-item"><span class="ringkasan-label">Jumlah tim</span><strong id="ringkasan-total-tim">0</strong></p>
+            <p class="ringkasan-item"><span class="ringkasan-label">Total anggota</span><strong id="ringkasan-total-anggota">0</strong></p>
+            <p class="ringkasan-item"><span class="ringkasan-label">Rata-rata anggota</span><strong id="ringkasan-rata-anggota">0</strong></p>
+          </div>
+          <ul id="ringkasan-kategori" class="chip-list ringkasan-kategori"></ul>
+        </section>
+
+        <!-- Filter pendaftaran. -->
+        <div class="peserta-filter" role="group" aria-label="Filter pendaftaran">
+          <div class="field">
+            <label for="filter-kategori">Kategori lomba</label>
+            <select id="filter-kategori" name="filter-kategori">
+              <option value="">Semua kategori</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-babak">Babak</label>
+            <select id="filter-babak" name="filter-babak">
+              <option value="">Semua babak</option>
+              <option value="Babak Penyisihan">Babak Penyisihan</option>
+              <option value="Babak Final Nasional">Babak Final Nasional</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cari-tim">Cari nama tim</label>
+            <input type="search" id="cari-tim" name="cari-tim" placeholder="Cari nama tim" autocomplete="off">
+          </div>
+          <p class="button-row"><button id="reset-filter" type="button" class="btn-outlined">Reset filter</button></p>
+        </div>
+        <p id="filter-status" class="form-hint" aria-live="polite"></p>
+
+        <div id="peserta-data" class="peserta-data">
+          <p id="kosong-peserta" class="table-empty" aria-live="polite">Belum ada data pendaftaran.</p>
+
+          <div class="table-wrap" role="region" aria-label="Data pendaftaran saya" tabindex="0">
+            <table class="tabel-data" id="tabel-peserta">
+              <caption>Data pendaftaran milik pengguna ini</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nama tim</th>
+                  <th scope="col">Ketua tim</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Telepon</th>
+                  <th scope="col">Kategori lomba</th>
+                  <th scope="col">Jumlah anggota</th>
+                  <th scope="col">Babak</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-peserta"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p id="peserta-daftar-cta" class="button-row"><a class="tombol-utama" href="daftar.html">Daftarkan tim</a></p>
+      </section>
+    </div>
   </main>
 
   <footer>

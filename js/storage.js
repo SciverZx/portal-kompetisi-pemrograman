@@ -1,12 +1,11 @@
 // Baca/tulis Web Storage - pendaftaran persisten + kuota/duplikat.
 
 // Data pendaftaran memakai localStorage karena harus bertahan setelah browser ditutup.
-// (sesi login pada TAHAP 8 akan memakai sessionStorage supaya berakhir saat tab ditutup.)
+// Sesi login terpisah di js/auth.js memakai sessionStorage supaya berakhir saat tab ditutup.
 import { EVENTS, KATEGORI_LOMBA } from "./data.js";
 
 /* Kunci storage konstan + key API. */
 export const PENDAFTAR_KEY = "portal_pendaftar";
-export const STORAGE_KEY = PENDAFTAR_KEY;
 
 /* Kuota tim per kategori lomba; kosong = tidak dibatasi. (EVENTS.kapasitas = kuota per babak.) */
 export const KUOTA_KATEGORI = {};
@@ -87,11 +86,27 @@ export const simpanPendaftar = (data = {}) => {
   return { ok, record, pendaftar: ok ? pendaftar : rows };
 };
 
-/** Hapus satu pendaftar berdasarkan id (opsional). return sisa array. */
-export const hapusPendaftar = (id) => {
-  const pendaftar = getPendaftar().filter((row) => row.id !== id);
-  writePendaftar(pendaftar);
-  return pendaftar;
+/** Pemilik pendaftaran: username (pemilik) dulu, fallback email; case-insensitive. */
+export const pemilikPendaftar = (row = {}) =>
+  String(
+    row.pemilik ??
+    row.pemilikUsername ??
+    row.owner ??
+    row.username ??
+    row["nama-pemilik"] ??
+    row.email ??
+    row["email-ketua"] ??
+    row.pemilikEmail ??
+    ""
+  ).trim().toLowerCase();
+
+/** Ambil pendaftar milik pengguna (username/email); data lama tanpa pemilik tidak dianggap milik user. */
+export const getPendaftarMilik = (usernameOrEmail, pendaftar = getPendaftar(), extraIdentifiers = []) => {
+  const ids = [usernameOrEmail, ...extraIdentifiers]
+    .filter((v) => v != null && String(v).trim() !== "")
+    .map((v) => String(v).trim().toLowerCase());
+  if (ids.length === 0) return [];
+  return pendaftar.filter((row) => ids.includes(pemilikPendaftar(row)));
 };
 
 /** Hapus semua pendaftar. */
@@ -128,12 +143,16 @@ export const getKuotaKategori = (kategori) => {
 export const getKuotaBabak = (babak) => {
   if (!babak) return null;
   const b = String(babak).trim().toLowerCase();
+  // Cocokkan nilai mentah ("final"/"penyisihan") + label ("Babak Final Nasional"/"Babak Penyisihan").
+  const isFinal = b === "final" || b.includes("final");
+  const key = isFinal ? "final" : "penyisihan";
+  const kategoriNama = isFinal ? "final" : "penyisihan";
   // kategori kegiatan relevan dari js/data.js EVENTS
   const event =
-    EVENTS.find((e) => e.id === `babak-${b}` || e.id === `babak-${b === "final" ? "final-nasional" : b}`) ??
-    EVENTS.find((e) => String(e.kategori).toLowerCase() === (b === "final" ? "final" : "penyisihan"));
+    EVENTS.find((e) => e.id === `babak-${b}` || e.id === `babak-${isFinal ? "final-nasional" : "penyisihan"}`) ??
+    EVENTS.find((e) => String(e.kategori).toLowerCase() === kategoriNama);
   if (event && typeof event.kapasitas === "number") return event.kapasitas;
-  if (Object.prototype.hasOwnProperty.call(KUOTA_BABAK, b)) return KUOTA_BABAK[b];
+  if (Object.prototype.hasOwnProperty.call(KUOTA_BABAK, key)) return KUOTA_BABAK[key];
   return null;
 };
 
@@ -163,9 +182,11 @@ export const checkKuotaKategori = (kategori, pendaftar = getPendaftar(), babak =
   }
   const kuotaBabak = getKuotaBabak(babak);
   if (kuotaBabak != null && babak != null) {
-    const terisiBabak = pendaftar.filter((row) => String(row.babak ?? "") === String(babak)).length;
+    const babakNorm = String(babak).trim().toLowerCase();
+    const terisiBabak = pendaftar.filter((row) => String(row.babak ?? "").trim().toLowerCase() === babakNorm).length;
     if (terisiBabak >= kuotaBabak) {
-      return `Kuota ${babak === "final" ? "Babak Final Nasional" : "Babak Penyisihan"} sudah penuh (${kuotaBabak} tim).`;
+      const namaBabak = babakNorm.includes("final") ? "Babak Final Nasional" : "Babak Penyisihan";
+      return `Kuota ${namaBabak} sudah penuh (${kuotaBabak} tim).`;
     }
   }
   return "";
@@ -184,16 +205,6 @@ export const cekDuplikatDanKuota = (row = {}, pendaftar = getPendaftar()) => {
   const kuota = checkKuotaKategori(kategori, pendaftar, babak);
   if (kuota) return { ok: false, message: kuota };
   return { ok: true, message: "" };
-};
-
-/**
- * Simpan bila lolos duplikat + kuota (tidak mengubah data jika ditolak).
- */
-export const registerPendaftar = (row = {}) => {
-  const pendaftar = getPendaftar();
-  const cek = cekDuplikatDanKuota(row, pendaftar);
-  if (!cek.ok) return { ok: false, message: cek.message, pendaftar, record: null };
-  return { ...simpanPendaftar(row), message: "" };
 };
 
 /* Kategori dari js/data.js; re-export untuk pemakaian. */

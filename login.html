@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login Simulasi - ZCode Championship</title>
+  <title>Masuk - ZCode Championship</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="login-page">
 <header>
     <div class="container">
       <a class="logo" href="index.html" aria-label="Beranda ZCode Championship">
@@ -28,10 +28,10 @@
           </svg>
         </label>
         <ul id="nav-menu">
-          <li><a href="#tentang">Tentang</a></li>
-          <li><a href="#jadwal">Jadwal</a></li>
-          <li><a href="#multimedia">Multimedia</a></li>
-          <li><a href="#pendaftaran">Pendaftaran</a></li>
+          <li><a href="index.html#tentang">Tentang</a></li>
+          <li><a href="index.html#jadwal">Jadwal</a></li>
+          <li><a href="index.html#multimedia">Multimedia</a></li>
+          <li><a href="index.html#pendaftaran">Pendaftaran</a></li>
           <li class="nav-aksi"><a class="btn-tonal" href="daftar.html">Daftar</a></li>
           <li class="nav-aksi" id="nav-auth"><a class="nav-login" href="login.html">Login</a></li>
         </ul>
@@ -39,29 +39,43 @@
     </div>
   </header>
 
-  <main class="container" id="konten-utama">
-    <h1>Login Simulasi</h1>
-
-    <section aria-labelledby="judul-login">
-      <h2 id="judul-login">Masuk peserta</h2>
-      <p class="form-intro">
-        Login simulasi untuk tujuan pembelajaran. Data tidak dikirim ke server sungguhan;
-        kredensial hanya dibandingkan di sisi browser dan token hanya dummy.
-      </p>
+  <main class="login-main" id="konten-utama">
+    <section aria-labelledby="judul-login" class="login-panel">
+      <!-- Satu heading di dalam kartu; tidak ada judul ganda. -->
+      <h1 id="judul-login" class="login-judul">Masuk</h1>
+      <p class="login-subteks">Login untuk mengelola pendaftaran tim kamu.</p>
 
       <form id="form-login" class="form-daftar form-login" novalidate>
         <div class="field">
           <label for="username">Username</label>
           <input type="text" id="username" name="username" required minlength="3" maxlength="60"
-                 autocomplete="username" placeholder="peserta" aria-describedby="error-username">
+                 autocomplete="username" placeholder="Username" aria-describedby="error-username">
           <small class="error" id="error-username" aria-live="polite"></small>
         </div>
 
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" required minlength="4"
-                 autocomplete="current-password" placeholder="demo123" aria-describedby="error-password">
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" required minlength="4"
+                   autocomplete="current-password" placeholder="Password" aria-describedby="error-password">
+            <!-- Tombol show/hide password di dalam input; tidak mengubah nama field. -->
+            <button type="button" class="password-toggle" id="password-toggle"
+                    aria-pressed="false" aria-label="Tampilkan password" aria-controls="password">
+              <svg class="ikon-mata" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              </svg>
+              <svg class="ikon-mata-tertutup" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" hidden>
+                <path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6A17.5 17.5 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 5.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
           <small class="error" id="error-password" aria-live="polite"></small>
+        </div>
+
+        <div class="login-opts">
+          <a class="lupa-password" href="mailto:250040027@stikom-bali.ac.id">Lupa password?</a>
         </div>
 
         <p class="button-row">
@@ -71,39 +85,15 @@
         <div id="login-status" class="form-feedback" role="status" aria-live="polite" aria-busy="false"></div>
         <div id="feedback-login" class="form-feedback" role="alert" aria-live="polite"></div>
       </form>
-
-      <aside class="demo-creds" aria-labelledby="judul-kredensial-demo">
-        <h2 id="judul-kredensial-demo">Kredensial demo</h2>
-        <p>Hanya simulasi. Username: <code>peserta</code>. Password: <code>demo123</code>. Jangan pakai password asli.</p>
-      </aside>
     </section>
   </main>
 
 <footer>
-    <div class="container">
-      <div class="footer-identity">
-        <p class="footer-heading"><strong>Created by</strong></p>
-        <p><strong>Putu Ananda Hary Saputra</strong></p>
-        <p>NIM <strong>250040027</strong></p>
-        <p>Kelas <strong>CA254</strong>.</p>
-      </div>
-
-      <nav aria-label="Navigasi footer">
-        <ul>
-          <li><a href="#tentang">Tentang</a></li>
-          <li><a href="#jadwal">Jadwal</a></li>
-          <li><a href="#multimedia">Multimedia</a></li>
-          <li><a href="#pendaftaran">Pendaftaran</a></li>
-          <li><a href="daftar.html">Daftar</a></li>
-          <li><a href="login.html">Login</a></li>
-        </ul>
-      </nav>
-
-      <div class="footer-kontak">
-        <p><strong>Kontak panitia:</strong> <a href="mailto:250040027@stikom-bali.ac.id">250040027@stikom-bali.ac.id</a></p>
-      </div>
-
-      <p class="footer-copyright">© 2026 ZCode Championship. Semua konten acara mengikuti pengumuman panitia.</p>
+    <!-- Footer halaman login disatukan satu baris: copyright, kontak, kredit. Full width + container 1200px. -->
+    <div class="container footer-oneline">
+      <p class="footer-copyright">© 2026 ZCode Championship.</p>
+      <p class="footer-kontak"><strong>Kontak panitia:</strong> <a href="mailto:250040027@stikom-bali.ac.id">250040027@stikom-bali.ac.id</a></p>
+      <p class="footer-kredit">Dibuat oleh <strong>Putu Ananda Hary Saputra</strong>, NIM <strong>250040027</strong>, CA254.</p>
     </div>
   </footer>
   <script type="module" src="js/main.js"></script>

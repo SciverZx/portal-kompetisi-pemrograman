@@ -49,14 +49,14 @@
         Isi data tim dan ketua dengan benar; konfirmasi dikirim melalui email kontak.
       </p>
 
-      <!-- Form pendaftaran; novalidate karena validasi JS ditambahkan tahap berikutnya. Belum ada JS. -->
+      <!-- Form pendaftaran; novalidate karena validasi ditangani js/validation.js + js/main.js. -->
       <form id="form-daftar" class="form-daftar" novalidate>
         <fieldset class="form-fieldset" id="fieldset-tim">
           <legend>Data tim</legend>
 
           <div class="field">
             <label for="nama-tim">Nama tim</label>
-            <input type="text" id="nama-tim" name="nama-tim" required minlength="2" maxlength="60"
+            <input type="text" id="nama-tim" name="nama-tim" required minlength="3" maxlength="60"
                    placeholder="Contoh: Null Pointers" autocomplete="organization"
                    aria-describedby="error-nama-tim">
             <small class="error" id="error-nama-tim" aria-live="polite"></small>
@@ -74,7 +74,7 @@
             <label for="kategori">Kategori lomba</label>
             <select id="kategori" name="kategori" required aria-describedby="error-kategori">
               <option value="">Pilih kategori lomba</option>
-              <!-- Opsi mengikuti js/data.js KATEGORI_LOMBA; ditulis manual sementara, tanpa JS. -->
+              <!-- Opsi dimuat dari js/data.js KATEGORI_LOMBA; manual sebagai cadangan. -->
               <option value="Competitive Programming (ICPC Style)">Competitive Programming (ICPC Style)</option>
               <option value="Algorithm Speedrun">Algorithm Speedrun</option>
             </select>
@@ -112,14 +112,23 @@
 
         <fieldset class="form-fieldset" id="fieldset-anggota">
           <legend>Anggota tim</legend>
-          <p class="field-hint">Sebutkan nama anggota. Jumlah nama mengikuti jumlah anggota 1–3; ketua tim dihitung sebagai salah satu anggota.</p>
+          <p class="field-hint">Ketua tim dihitung sebagai salah satu anggota. Jumlah anggota 1: nama ketua tim saja cukup; 2–3: isi nama anggota tambahan (maksimal 3 anggota per tim).</p>
 
-          <div class="field">
-            <label for="nama-anggota">Nama anggota</label>
-            <input type="text" id="nama-anggota" name="nama-anggota" required maxlength="60"
+          <!-- Nama anggota tambahan; jumlah field mengikuti #jumlah-anggota (JS). Ketua tetap di #nama-ketua. -->
+          <div class="field" id="field-nama-anggota" hidden>
+            <label for="nama-anggota">Nama anggota ke-2</label>
+            <input type="text" id="nama-anggota" name="nama-anggota" maxlength="60"
                    placeholder="Nama anggota tim" autocomplete="off"
-                   aria-describedby="error-nama-anggota">
+                   aria-describedby="error-nama-anggota" disabled>
             <small class="error" id="error-nama-anggota" aria-live="polite"></small>
+          </div>
+
+          <div class="field" id="field-nama-anggota-2" hidden>
+            <label for="nama-anggota-2">Nama anggota ke-3</label>
+            <input type="text" id="nama-anggota-2" name="nama-anggota-2" maxlength="60"
+                   placeholder="Nama anggota tim" autocomplete="off"
+                   aria-describedby="error-nama-anggota-2" disabled>
+            <small class="error" id="error-nama-anggota-2" aria-live="polite"></small>
           </div>
         </fieldset>
 
@@ -169,13 +178,13 @@
         </p>
       </form>
 
-      <!-- Area feedback setelah submit; tidak diisi JS tahap ini. -->
+      <!-- Area feedback setelah submit; diisi js/main.js setFeedback + Lottie sukses. -->
       <div id="feedback" role="status" class="form-feedback" aria-live="polite"></div>
 
       <!-- Area data pendaftar; tabel dengan thead + tbody kosong; belum ada data. -->
       <section id="data-pendaftar" aria-labelledby="judul-data-pendaftar">
         <h2 id="judul-data-pendaftar">Data tim terdaftar</h2>
-        <p class="form-hint"><button id="hapus-semua-data" type="button" class="btn-outlined">Hapus semua data demo</button></p>
+        <p class="form-hint"><button id="hapus-semua-data" type="button" class="btn-outlined">Hapus semua data</button></p>
         <p id="kosong-data-pendaftar" class="table-empty" aria-live="polite">Belum ada pendaftar. Daftarkan tim untuk menampilkan data di sini.</p>
 
         <div class="table-wrap" role="region" aria-label="Data tim terdaftar" tabindex="0">
@@ -227,6 +236,9 @@
     </div>
   </footer>
 
+  <script defer src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script type="module" src="js/annotate.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

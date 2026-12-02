@@ -79,7 +79,7 @@ export async function login(username, password) {
   await delay(1000); // simulasi permintaan ke server
 
   if (user !== DEMO_CREDENTIALS.username || pass !== DEMO_CREDENTIALS.password) {
-    throw new Error("Username atau password salah. Periksa kredensial demo: username peserta, password demo123.");
+    throw new Error("Username atau password salah.");
   }
 
   const expiresAt = Date.now() + SESSION_TTL_MS;

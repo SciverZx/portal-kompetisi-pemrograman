@@ -1,4 +1,5 @@
 // Render ke DOM: pesan error per field, feedback, tabel pendaftar (XSS-safe).
+import { annotateFieldError, clearFieldAnnotation } from "./annotate.js";
 
 /* ---------- Pesan error per field ---------- */
 
@@ -35,6 +36,8 @@ export const setFieldError = (field, message, errorId) => {
     err.textContent = message; // textContent: anti-XSS
     err.classList.add("is-error");
   }
+  // Rough Notation fungsional pada field salah; fallback no-op bila library gagal.
+  annotateFieldError(field);
 };
 
 /** Tandai valid: class is-valid, aria-invalid=false, kosongkan pesan. */
@@ -48,6 +51,7 @@ export const setFieldValid = (field, errorId) => {
     err.textContent = "";
     err.classList.remove("is-error");
   }
+  clearFieldAnnotation(field); // bersihkan anotasi saat benar
 };
 
 /** Hapus pesan error + state. */
@@ -60,12 +64,13 @@ export const clearFieldError = (field, errorId) => {
     err.textContent = "";
     err.classList.remove("is-error");
   }
+  clearFieldAnnotation(field);
 };
 
 /** Bersihkan semua error di form. */
 export const clearAllErrors = (form, rules = {}) => {
   if (!form) return;
-  form.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+  form.querySelectorAll(".is-invalid").forEach((el) => { el.classList.remove("is-invalid"); clearFieldAnnotation(el); });
   form.querySelectorAll(".is-valid").forEach((el) => el.classList.remove("is-valid"));
   form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
   form.querySelectorAll(".error").forEach((el) => { el.textContent = ""; });
@@ -88,9 +93,22 @@ export const clearFeedback = (feedbackEl) => {
 export const setFeedback = (feedbackEl, message, type = "success") => {
   if (!feedbackEl) return;
   feedbackEl.textContent = message;
+  // Teks sukses tetap; animasi Lottie ditambahkan terpisah di main.
   feedbackEl.classList.toggle("is-success", type === "success");
   feedbackEl.classList.toggle("is-error", type === "error");
   feedbackEl.setAttribute("role", type === "error" ? "alert" : "status");
+};
+
+/** TAHAP 9: render pendaftaran milik pengguna + empty state + tombol daftar. */
+export const renderPendaftarPeserta = (tbody, emptyEl, rows = [], daftarBtn, tableWrap) => {
+  const list = Array.isArray(rows) ? rows : [];
+  renderPendaftar(tbody, null, list);
+  if (emptyEl) {
+    emptyEl.hidden = list.length > 0;
+    if (list.length === 0) emptyEl.textContent = "Belum ada data pendaftaran.";
+  }
+  if (daftarBtn) daftarBtn.hidden = list.length > 0;
+  if (tableWrap) tableWrap.hidden = list.length === 0;
 };
 
 /* ---------- Navbar auth (TAHAP 8) ---------- */
@@ -108,6 +126,10 @@ export const updateNavbar = (isLoggedIn, navAuthEl, { onLogout } = {}) => {
     peserta.className = "nav-login";
     peserta.href = "peserta.html";
     peserta.textContent = "Peserta";
+    // Tandai halaman aktif peserta.
+    if (typeof window !== "undefined" && /(^|\/)peserta\.html$/.test(window.location?.pathname ?? "")) {
+      peserta.setAttribute("aria-current", "page");
+    }
 
     const logoutBtn = document.createElement("button");
     logoutBtn.type = "button";
@@ -122,6 +144,10 @@ export const updateNavbar = (isLoggedIn, navAuthEl, { onLogout } = {}) => {
     loginLink.className = "nav-login";
     loginLink.href = "login.html";
     loginLink.textContent = "Login";
+    // State aktif Login di halaman login; tidak mempengaruhi halaman lain. "Daftar" tetap CTA.
+    if (typeof document !== "undefined" && document.body?.classList?.contains("login-page")) {
+      loginLink.setAttribute("aria-current", "page");
+    }
     navAuthEl.append(loginLink);
   }
 };
@@ -142,12 +168,15 @@ export const escapeHtml = (value) =>
 const cell = (value, { num = false } = {}) =>
   `<td${num ? ' class="num"' : ""}>${escapeHtml(value)}</td>`;
 
-/** baris pendaftar -> <tr> string; semua data di-escape. */
+/** baris pendaftar -> <tr> string; semua data di-escape. Fallback kunci dash-case. */
 export const renderPendaftarRow = (row = {}) => {
-  const {
-    namaTim = "", ketua = "", email = "", telepon = "",
-    kategori = "", jumlahAnggota = "", babak = ""
-  } = row;
+  const namaTim = row.namaTim ?? row["nama-tim"] ?? "";
+  const ketua = row.ketua ?? row["nama-ketua"] ?? "";
+  const email = row.email ?? row["email-ketua"] ?? "";
+  const telepon = row.telepon ?? row["telepon-ketua"] ?? "";
+  const kategori = row.kategori ?? row["kategori"] ?? "";
+  const jumlahAnggota = row.jumlahAnggota ?? row["jumlah-anggota"] ?? "";
+  const babak = row.babak ?? "";
   return `<tr>${cell(namaTim)}${cell(ketua)}${cell(email)}${cell(telepon)}${cell(kategori)}${cell(jumlahAnggota, { num: true })}${cell(babak)}</tr>`;
 };
 
