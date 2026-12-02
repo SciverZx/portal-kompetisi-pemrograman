@@ -2143,6 +2143,318 @@ svg [stroke-linejoin="round"] { stroke-linejoin: round; }
   }
 }
 
+/* TAHAP 5 — Form pendaftaran; layout Grid/Flexbox; state; error; tabel responsif. */
+#form-daftar,
+.form-daftar {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form-daftar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
+
+.form-intro,
+.form-hint,
+.field-hint {
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-small);
+  line-height: 1.5;
+}
+
+.form-hint {
+  margin-block: var(--space-3) 0;
+}
+
+.field-hint {
+  margin-block: 0 var(--space-3);
+}
+
+/* Fieldset/legend; min-width 0 agar tidak mendorong lebar. */
+fieldset,
+.form-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-input);
+  background-color: transparent;
+}
+
+legend {
+  padding-inline: var(--space-2);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+/* Field grid; label di atas kontrol; area lega. */
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-width: 0;
+  margin-block-end: var(--space-4);
+}
+
+.field:last-child {
+  margin-block-end: 0;
+}
+
+.field label,
+label[for] {
+  margin-block: 0 var(--space-1);
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+input,
+textarea,
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Baris tombol; Flexbox wrap. */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3) 0;
+}
+
+/* Checkbox; area sentuh minimal 48px; label di samping. */
+.checkbox-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-items: start;
+  min-height: 48px;
+}
+
+.checkbox-field input[type="checkbox"] {
+  margin-block-start: var(--space-1);
+}
+
+.checkbox-field label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.checkbox-field .error {
+  grid-column: 1 / -1;
+}
+
+/* Radio group; area sentuh minimal 48px. */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+
+.radio-item input[type="radio"] {
+  margin: 0;
+}
+
+.radio-item label {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Pesan error kosong di bawah field; tidak menggeser berlebihan. */
+.error,
+.error-msg,
+.field-error {
+  display: block;
+  min-height: 1em;
+  margin-block: var(--space-1) 0;
+  color: var(--error);
+  font-size: var(--text-body-small);
+  line-height: 1.45;
+}
+
+small.error {
+  font-size: var(--text-body-small);
+}
+
+/* State valid/invalid; tidak hanya warna (pesan error + aria). */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+input:invalid,
+textarea:invalid,
+select:invalid,
+input.is-invalid,
+textarea.is-invalid,
+select.is-invalid,
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"],
+input.error,
+textarea.error,
+select.error {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+
+input.is-valid,
+textarea.is-valid,
+select.is-valid,
+input[aria-invalid="false"] {
+  border-color: var(--tertiary);
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Feedback setelah submit. */
+#feedback,
+.form-feedback {
+  margin-block-start: var(--space-4);
+  padding-block: var(--space-3);
+  min-height: 1.5em;
+  color: var(--on-surface);
+}
+
+/* Area data pendaftar. */
+#data-pendaftar {
+  margin-block-start: var(--space-7);
+  min-width: 0;
+}
+
+.table-empty {
+  color: var(--on-surface-variant);
+  margin-block-end: var(--space-3);
+}
+
+/* Tabel responsif; wrapper overflow-x; panel tabel; border/radius hanya tabel. */
+.table-wrap {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background-color: var(--surface-container);
+}
+
+.table-wrap:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+table.tabel-data,
+#tabel-pendaftar {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  background-color: var(--surface-container);
+}
+
+.tabel-data caption {
+  text-align: left;
+  padding: var(--space-3);
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-small);
+}
+
+.tabel-data th,
+.tabel-data td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--outline-variant);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.tabel-data thead th {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-medium);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabel-data tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.tabel-data .num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Di bawah 600px field tetap satu kolom; checkbox grid aman. */
+@media (max-width: 599.98px) {
+  fieldset,
+  .form-fieldset {
+    padding: var(--space-3);
+  }
+
+  .checkbox-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkbox-field input[type="checkbox"] {
+    margin-block-start: 0;
+  }
+}
+
+/* Dari 600px: field baris bila muat; fieldset grid; radio sebaris. */
+@media (min-width: 600px) {
+  .form-daftar {
+    gap: var(--space-6);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .radio-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+}
+
 /* Hormati prefers-reduced-motion. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
